@@ -20,6 +20,7 @@ const env = {
 };
 
 describe('createSequelizeOptions', () => {
+  // U-CFG-01 (changed per A4: schema changes only through migrations, never synchronize)
   it('uses the DB_* variables outside tests', () => {
     expect(
       createSequelizeOptions(configFrom({ ...env, NODE_ENV: 'development' })),
@@ -30,9 +31,21 @@ describe('createSequelizeOptions', () => {
       database: 'ecommerce',
       username: 'ecommerce_app',
       password: 'app-secret',
-      synchronize: true,
+      synchronize: false,
     });
   });
+
+  // U-CFG-02 (A4). `false` must be explicit: @nestjs/sequelize runs sync()
+  // when `synchronize` is undefined.
+  it.each(['development', 'test'])(
+    'never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=%s)',
+    (nodeEnv) => {
+      const options = createSequelizeOptions(
+        configFrom({ ...env, NODE_ENV: nodeEnv }),
+      );
+      expect(options.synchronize).toBe(false);
+    },
+  );
 
   it('uses the DB_TEST_* variables when NODE_ENV=test', () => {
     expect(
@@ -45,14 +58,11 @@ describe('createSequelizeOptions', () => {
     });
   });
 
-  it('defaults the port to 3306, synchronize to false and TLS to verified', () => {
+  it('defaults the port to 3306 and TLS to verified', () => {
     expect(
-      createSequelizeOptions(
-        configFrom({ ...env, DB_PORT: undefined, DB_SYNCHRONIZE: undefined }),
-      ),
+      createSequelizeOptions(configFrom({ ...env, DB_PORT: undefined })),
     ).toMatchObject({
       port: 3306,
-      synchronize: false,
       dialectOptions: { ssl: { rejectUnauthorized: true } },
     });
   });
