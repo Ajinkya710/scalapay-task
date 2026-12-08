@@ -4,28 +4,18 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { createSequelizeOptions } from './database/database.config.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
     // Listed first so .env is loaded before the other modules read process.env.
+    // Variables already set in the real environment win over the file.
     ConfigModule.forRoot({ isGlobal: true }),
     SequelizeModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        dialect: 'mysql',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '3306')),
-        username: config.get<string>('DB_USERNAME', 'root'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>('DB_NAME', 'products'),
-        // Models registered with SequelizeModule.forFeature() are added automatically.
-        autoLoadModels: true,
-        // Creates/updates tables from the models on startup. Keep it off in production.
-        synchronize: config.get<string>('DB_SYNCHRONIZE', 'false') === 'true',
-        logging: false,
-      }),
+      useFactory: createSequelizeOptions,
     }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,

@@ -1,0 +1,64 @@
+# Local MySQL infrastructure.
+#
+# Reads the same .env as the app (see .env.example), so each value lives in one place.
+# Every credential comes from there: `docker compose` refuses to start if any is missing or empty.
+#
+# Each database gets its own app user, with privileges on that database only.
+# root can only log in from inside its container (MYSQL_ROOT_HOST=localhost),
+# so nothing outside the container, the app included, can connect as root.
+
+x-mysql-base: &mysql-base
+  image: mysql:8.4 # MySQL 8 LTS line
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  # Give mysqld time to flush and shut down cleanly (Docker's default is 10s).
+  stop_grace_period: 1m
+  healthcheck:
+    # Healthy only once the app user can log in to its database over TCP.
+    # During first-time init the server runs with networking off, so this
+    # stays unhealthy until initialisation has finished.
+    test:
+      - CMD-SHELL
+      - mysql --host=127.0.0.1 --user="$$MYSQL_USER" --password="$$MYSQL_PASSWORD" --execute="SELECT 1" "$$MYSQL_DATABASE" > /dev/null
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 60s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+services:
+  mysql:
+    <<: *mysql-base
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      # Bound to loopback only: not reachable from the rest of the network.
+      - 127.0.0.1:${DB_PORT:-3306}:3306
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  mysql-test:
+    <<: *mysql-base
+    environment:
+      MYSQL_DATABASE: ${DB_TEST_NAME:?Set DB_TEST_NAME in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_TEST_ROOT_PASSWORD:?Set DB_TEST_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_USER: ${DB_TEST_USERNAME:?Set DB_TEST_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_TEST_PASSWORD:?Set DB_TEST_PASSWORD in .env}
+    ports:
+      - 127.0.0.1:${DB_TEST_PORT:-3307}:3306
+    # Throwaway data in memory: every start is a clean, freshly initialised database.
+    tmpfs:
+      - /var/lib/mysql
+
+volumes:
+  mysql-data:

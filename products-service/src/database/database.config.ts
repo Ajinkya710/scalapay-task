@@ -1,0 +1,43 @@
+import type { ConfigService } from '@nestjs/config';
+import type { SequelizeModuleOptions } from '@nestjs/sequelize';
+
+/**
+ * Sequelize options built from environment variables: DB_* normally, DB_TEST_*
+ * when NODE_ENV=test (Vitest sets it), matching the two services in docker-compose.yml.
+ * Credentials have no defaults: a missing or empty value stops the app at startup,
+ * and so does a root username. The app connects as its dedicated user only.
+ */
+export function createSequelizeOptions(
+  config: ConfigService,
+): SequelizeModuleOptions {
+  const prefix = config.get<string>('NODE_ENV') === 'test' ? 'DB_TEST_' : 'DB_';
+  const optional = (name: string) => config.get<string>(prefix + name);
+  const required = (name: string): string => {
+    const value = optional(name);
+    if (!value) {
+      throw new Error(`Environment variable ${prefix}${name} is required`);
+    }
+    return value;
+  };
+
+  const username = required('USERNAME');
+  if (username.toLowerCase() === 'root') {
+    throw new Error(
+      `${prefix}USERNAME must be the dedicated app user, not root`,
+    );
+  }
+
+  return {
+    dialect: 'mysql',
+    host: required('HOST'),
+    port: Number(optional('PORT') || '3306'),
+    username,
+    password: required('PASSWORD'),
+    database: required('NAME'),
+    // Models registered with SequelizeModule.forFeature() are added automatically.
+    autoLoadModels: true,
+    // Creates/updates tables from the models on startup. Keep it off in production.
+    synchronize: optional('SYNCHRONIZE') === 'true',
+    logging: false,
+  };
+}
