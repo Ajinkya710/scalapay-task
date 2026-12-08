@@ -34,6 +34,12 @@ export function createSequelizeOptions(
     username,
     password: required('PASSWORD'),
     database: required('NAME'),
+    // Always TLS. MySQL 8's default login (caching_sha2_password) needs a secure
+    // connection whenever its login cache is cold, e.g. right after a restart.
+    // The certificate is verified unless *_SSL_VERIFY=false (local self-signed certs only).
+    dialectOptions: {
+      ssl: { rejectUnauthorized: optional('SSL_VERIFY') !== 'false' },
+    },
     // Models registered with SequelizeModule.forFeature() are added automatically.
     autoLoadModels: true,
     // Creates/updates tables from the models on startup. Keep it off in production.

@@ -45,12 +45,29 @@ describe('createSequelizeOptions', () => {
     });
   });
 
-  it('defaults the port to 3306 and synchronize to false', () => {
+  it('defaults the port to 3306, synchronize to false and TLS to verified', () => {
     expect(
       createSequelizeOptions(
         configFrom({ ...env, DB_PORT: undefined, DB_SYNCHRONIZE: undefined }),
       ),
-    ).toMatchObject({ port: 3306, synchronize: false });
+    ).toMatchObject({
+      port: 3306,
+      synchronize: false,
+      dialectOptions: { ssl: { rejectUnauthorized: true } },
+    });
+  });
+
+  it.each([
+    ['DB_SSL_VERIFY', undefined],
+    ['DB_TEST_SSL_VERIFY', 'test'],
+  ])('skips certificate verification only when %s=false', (key, nodeEnv) => {
+    expect(
+      createSequelizeOptions(
+        configFrom({ ...env, NODE_ENV: nodeEnv, [key]: 'false' }),
+      ),
+    ).toMatchObject({
+      dialectOptions: { ssl: { rejectUnauthorized: false } },
+    });
   });
 
   it.each([
