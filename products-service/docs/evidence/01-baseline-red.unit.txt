@@ -1,0 +1,199 @@
+# Red baseline: unit tests before any implementation
+# Date:         2026-12-09T01:41:22Z
+# Commit:       842900c
+# Working tree: clean
+# Command:      npx vitest run 
+
+
+ RUN  v4.1.12 D:/Study/scalapay-task/products-service
+
+ × src/database/database.config.spec.ts > createSequelizeOptions > uses the DB_* variables outside tests 16ms
+   → expected { dialect: 'mysql', …(9) } to match object { dialect: 'mysql', …(6) }
+(4 matching properties omitted from actual)
+ × src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=development) 4ms
+   → expected true to be false // Object.is equality
+ × src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=test) 1ms
+   → expected true to be false // Object.is equality
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > uses the DB_TEST_* variables when NODE_ENV=test 1ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > defaults the port to 3306 and TLS to verified 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > skips certificate verification only when DB_SSL_VERIFY=false 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > skips certificate verification only when DB_TEST_SSL_VERIFY=false 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_USERNAME=root 2ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_USERNAME=ROOT 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_TEST_USERNAME=root 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_HOST is missing or empty 1ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_NAME is missing or empty 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_USERNAME is missing or empty 1ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_PASSWORD is missing or empty 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_TEST_PASSWORD is missing under NODE_ENV=test 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/database/migration-check.spec.ts [ src/database/migration-check.spec.ts ]
+Error: Cannot find module './migration-check.js' imported from D:/Study/scalapay-task/products-service/src/database/migration-check.spec.ts
+ ❯ src/database/migration-check.spec.ts:1:1
+      1| import { assertNoPendingMigrations } from './migration-check.js';
+       | ^
+      2|
+      3| // U-MIGCHK: the app fails fast at startup when migrations are pending…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/products/products.controller.spec.ts [ src/products/products.controller.spec.ts ]
+Error: Cannot find module './products.controller.js' imported from D:/Study/scalapay-task/products-service/src/products/products.controller.spec.ts
+ ❯ src/products/products.controller.spec.ts:4:1
+      2| import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
+      3| import { Test } from '@nestjs/testing';
+      4| import { ProductsController } from './products.controller.js';
+       | ^
+      5| import { ProductsService } from './products.service.js';
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/products/products.service.spec.ts [ src/products/products.service.spec.ts ]
+Error: Cannot find module './models/product.model.js' imported from D:/Study/scalapay-task/products-service/src/products/products.service.spec.ts
+ ❯ src/products/products.service.spec.ts:10:1
+      8| } from 'sequelize';
+      9| import { Sequelize } from 'sequelize-typescript';
+     10| import { Product } from './models/product.model.js';
+       | ^
+     11| import { ProductsService } from './products.service.js';
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/common/filters/sequelize-exception.filter.spec.ts [ src/common/filters/sequelize-exception.filter.spec.ts ]
+Error: Cannot find module './sequelize-exception.filter.js' imported from D:/Study/scalapay-task/products-service/src/common/filters/sequelize-exception.filter.spec.ts
+ ❯ src/common/filters/sequelize-exception.filter.spec.ts:11:1
+      9|   TimeoutError,
+     10| } from 'sequelize';
+     11| import { SequelizeExceptionFilter } from './sequelize-exception.filter…
+       | ^
+     12|
+     13| // U-FLT: database errors → HTTP (A6, E1), in Nest's default body shap…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/products/dto/create-product.dto.spec.ts [ src/products/dto/create-product.dto.spec.ts ]
+Error: Cannot find module './create-product.dto.js' imported from D:/Study/scalapay-task/products-service/src/products/dto/create-product.dto.spec.ts
+ ❯ src/products/dto/create-product.dto.spec.ts:3:1
+      1| import { plainToInstance } from 'class-transformer';
+      2| import { validate } from 'class-validator';
+      3| import { CreateProductDto } from './create-product.dto.js';
+       | ^
+      4|
+      5| // U-DTO-C: CreateProductDto rules (D5, D6, A1, A2, E1).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/products/dto/list-products-query.dto.spec.ts [ src/products/dto/list-products-query.dto.spec.ts ]
+Error: Cannot find module './list-products-query.dto.js' imported from D:/Study/scalapay-task/products-service/src/products/dto/list-products-query.dto.spec.ts
+ ❯ src/products/dto/list-products-query.dto.spec.ts:3:1
+      1| import { plainToInstance } from 'class-transformer';
+      2| import { validate } from 'class-validator';
+      3| import { ListProductsQueryDto } from './list-products-query.dto.js';
+       | ^
+      4|
+      5| // U-DTO-L: pagination query (D2). Query values arrive as strings.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/products/dto/product-response.dto.spec.ts [ src/products/dto/product-response.dto.spec.ts ]
+Error: Cannot find module '../models/product.model.js' imported from D:/Study/scalapay-task/products-service/src/products/dto/product-response.dto.spec.ts
+ ❯ src/products/dto/product-response.dto.spec.ts:2:1
+      1| import { Sequelize } from 'sequelize-typescript';
+      2| import { Product } from '../models/product.model.js';
+       | ^
+      3| import { ProductResponseDto } from './product-response.dto.js';
+      4|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/products/dto/update-stock.dto.spec.ts [ src/products/dto/update-stock.dto.spec.ts ]
+Error: Cannot find module './update-stock.dto.js' imported from D:/Study/scalapay-task/products-service/src/products/dto/update-stock.dto.spec.ts
+ ❯ src/products/dto/update-stock.dto.spec.ts:3:1
+      1| import { plainToInstance } from 'class-transformer';
+      2| import { validate } from 'class-validator';
+      3| import { UpdateStockDto } from './update-stock.dto.js';
+       | ^
+      4|
+      5| // U-DTO-U: UpdateStockDto rules (D1, D13, A2, E1).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/database/database.config.spec.ts > createSequelizeOptions > uses the DB_* variables outside tests
+AssertionError: expected { dialect: 'mysql', …(9) } to match object { dialect: 'mysql', …(6) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "database": "ecommerce",
+    "dialect": "mysql",
+    "host": "127.0.0.1",
+    "password": "app-secret",
+    "port": 3306,
+-   "synchronize": false,
++   "synchronize": true,
+    "username": "ecommerce_app",
+  }
+
+ ❯ src/database/database.config.spec.ts:27:7
+     25|     expect(
+     26|       createSequelizeOptions(configFrom({ ...env, NODE_ENV: 'developme…
+     27|     ).toMatchObject({
+       |       ^
+     28|       dialect: 'mysql',
+     29|       host: '127.0.0.1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=development)
+ FAIL  src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=test)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/database/database.config.spec.ts:46:35
+     44|         configFrom({ ...env, NODE_ENV: nodeEnv }),
+     45|       );
+     46|       expect(options.synchronize).toBe(false);
+       |                                   ^
+     47|     },
+     48|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+
+ Test Files  9 failed (9)
+      Tests  3 failed | 12 passed (15)
+   Start at  12:41:24
+   Duration  1.92s (transform 542ms, setup 0ms, import 93ms, tests 30ms, environment 2ms)
+
+
+# Exit code: 1

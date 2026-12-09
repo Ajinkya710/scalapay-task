@@ -1,0 +1,337 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The product as stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body: the message lists every invalid field"
+          },
+          "409": {
+            "description": "A product with this productToken exists (case-insensitive, deleted products included)"
+          }
+        },
+        "summary": "Create a product",
+        "tags": [
+          "products"
+        ]
+      },
+      "get": {
+        "description": "Products that are not deleted, by ascending id. A page past the end returns empty data with the real totals.",
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number, from 1.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or limit, or an unknown query parameter"
+          }
+        },
+        "summary": "List products, paginated",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/products/stock": {
+      "patch": {
+        "description": "The new stock replaces the current one. Send expectedStock to update only if the stock has not changed since you read it.",
+        "operationId": "ProductsController_updateStock",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body"
+          },
+          "404": {
+            "description": "No product with this id, or it was deleted"
+          },
+          "409": {
+            "description": "expectedStock was sent and differs from the current stock; nothing changed"
+          }
+        },
+        "summary": "Set the stock of a product",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/products/{id}": {
+      "delete": {
+        "description": "Soft delete: the product disappears from the API, but the row and its productToken are kept.",
+        "operationId": "ProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Product id, 1–4294967295",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "The id is not a valid product id"
+          },
+          "404": {
+            "description": "No product with this id, or it was already deleted"
+          }
+        },
+        "summary": "Delete a product",
+        "tags": [
+          "products"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Products Service",
+    "description": "Products API: create, list (paginated), update stock and soft-delete products.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "productToken": {
+            "type": "string",
+            "description": "Unique product identifier: 1–64 letters, digits, \"-\" or \"_\". Uniqueness ignores case, and a deleted product keeps its token.",
+            "example": "SKU-001",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Display name, 1–255 characters after trimming.",
+            "example": "Mug"
+          },
+          "price": {
+            "type": "string",
+            "description": "Price as a decimal string: greater than 0, at most 99999999.99, up to 2 decimal places. JSON numbers are refused.",
+            "example": "12.50",
+            "pattern": "^(?!0(\\.0{1,2})?$)(0|[1-9]\\d{0,7})(\\.\\d{1,2})?$"
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "Units in stock: an integer from 0 to 4294967295.",
+            "example": 10
+          }
+        },
+        "required": [
+          "productToken",
+          "name",
+          "price",
+          "stock"
+        ]
+      },
+      "ProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "productToken": {
+            "type": "string",
+            "example": "SKU-001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Mug"
+          },
+          "price": {
+            "type": "string",
+            "description": "Decimal string with exactly 2 decimals, as stored (D5).",
+            "example": "12.50"
+          },
+          "stock": {
+            "type": "number",
+            "example": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T10:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "productToken",
+          "name",
+          "price",
+          "stock",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalItems": {
+            "type": "number",
+            "description": "Products that are not deleted.",
+            "example": 12
+          },
+          "totalPages": {
+            "type": "number",
+            "description": "0 when there are no products.",
+            "example": 2
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "totalItems",
+          "totalPages"
+        ]
+      },
+      "PaginatedProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "UpdateStockDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 4294967295,
+            "description": "Id of the product to update.",
+            "example": 1
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "The new stock (replaces the current value).",
+            "example": 25
+          },
+          "expectedStock": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "Optional compare-and-set: the stock you last read. If the product now has a different stock, nothing changes and the answer is 409.",
+            "example": 10
+          }
+        },
+        "required": [
+          "id",
+          "stock"
+        ]
+      }
+    }
+  }
+}

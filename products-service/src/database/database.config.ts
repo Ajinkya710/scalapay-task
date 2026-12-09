@@ -42,8 +42,9 @@ export function createSequelizeOptions(
     },
     // Models registered with SequelizeModule.forFeature() are added automatically.
     autoLoadModels: true,
-    // Creates/updates tables from the models on startup. Keep it off in production.
-    synchronize: optional('SYNCHRONIZE') === 'true',
+    // Schema changes go through migrations only (src/database/migrations).
+    // `false` must be explicit: @nestjs/sequelize runs sync() when it is undefined.
+    synchronize: false,
     logging: false,
   };
 }

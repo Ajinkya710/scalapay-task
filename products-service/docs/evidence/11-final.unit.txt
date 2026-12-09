@@ -1,0 +1,189 @@
+# Final: all unit tests with coverage
+# Date:         2026-12-09T03:13:06Z
+# Commit:       842900c
+# Working tree: 30 uncommitted path(s): implementation in progress
+# Command:      npx vitest run --coverage
+
+
+ RUN  v4.1.12 D:/Study/scalapay-task/products-service
+      Coverage enabled with v8
+
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > uses the DB_* variables outside tests 5ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=development) 1ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > never enables synchronize, even with *_SYNCHRONIZE=true (NODE_ENV=test) 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > uses the DB_TEST_* variables when NODE_ENV=test 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > defaults the port to 3306 and TLS to verified 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > skips certificate verification only when DB_SSL_VERIFY=false 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > skips certificate verification only when DB_TEST_SSL_VERIFY=false 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_USERNAME=root 2ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_USERNAME=ROOT 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > refuses DB_TEST_USERNAME=root 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_HOST is missing or empty 1ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_NAME is missing or empty 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_USERNAME is missing or empty 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_PASSWORD is missing or empty 0ms
+ ✓ src/database/database.config.spec.ts > createSequelizeOptions > throws when DB_TEST_PASSWORD is missing under NODE_ENV=test 0ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-01 ConnectionRefusedError → 503 12ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-01 ConnectionError → 503 1ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-01 ConnectionAcquireTimeoutError → 503 1ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-01 HostNotReachableError → 503 1ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-02 lock-wait TimeoutError → 503 1ms
+ ✓ src/common/filters/sequelize-exception.filter.spec.ts > SequelizeExceptionFilter (U-FLT) > U-FLT-03 other DatabaseError → generic 500, no SQL in the body, logged 9ms
+ ✓ src/database/migration-check.spec.ts > assertNoPendingMigrations > U-MIGCHK-01 resolves when no migration is pending 4ms
+ ✓ src/database/migration-check.spec.ts > assertNoPendingMigrations > U-MIGCHK-02 throws naming the pending migrations and the fix 2ms
+ ✓ src/database/migration-check.spec.ts > assertNoPendingMigrations > U-MIGCHK-03 propagates the migrator's own failure unchanged 1ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > defaults to page 1, limit 10 6ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > accepts {"page":"2"} as {"page":2,"limit":10} 1ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > accepts {"limit":"1"} as {"page":1,"limit":1} 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > accepts {"limit":"100"} as {"page":1,"limit":100} 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="0" with exactly one error, on the field 1ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="1000" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="101" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="-1" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="1.5" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="abc" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit="" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects limit=["1","2"] with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page="-1" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page="0" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page="1.5" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page="abc" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page="" with exactly one error, on the field 0ms
+ ✓ src/products/dto/list-products-query.dto.spec.ts > ListProductsQueryDto (U-DTO-L) > rejects page=["1","2"] with exactly one error, on the field 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > productToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" 13ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > productToken = "A" 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > productToken = "a-b_C9" 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > name = "M" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > name = "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > name = "Tasse ☕ 🫖" 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > price = "0.01" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > price = "12" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > price = "12.5" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > price = "12.50" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > price = "99999999.99" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > stock = 0 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > stock = 4294967295 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > accepts > trims the name 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "12.505" 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "0" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "0.00" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "-1" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "-0.01" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "100000000.00" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "999999999" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "1e3" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "+12" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = ".5" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "12." 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "012.5" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = " 12.50" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "12,50" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = "" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = 12.5 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = null 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > price = missing 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = 1.5 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = -1 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = "5" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = "abc" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = 4294967296 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = null 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = true 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > stock = missing 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = "" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = "A" x 65 1ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = " SKU-1" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = "SKU 1" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = "SKU/1" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = "skü" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = 123 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = null 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > productToken = missing 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = "" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = "   " 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = "N" x 256 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = "Mug\u0000" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = "Line\nBreak" 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = 42 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = null 0ms
+ ✓ src/products/dto/create-product.dto.spec.ts > CreateProductDto (U-DTO-C) > rejects with exactly one error, on the field > name = missing 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > accepts {"id":1,"stock":0} 10ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > accepts {"id":4294967295,"stock":4294967295} 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > accepts {"id":1,"stock":5,"expectedStock":0} 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > accepts {"id":1,"stock":5,"expectedStock":10} 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = 1.5 with exactly one error, on the field 1ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = -1 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = "5" with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = "abc" with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = 4294967296 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = null with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects stock = missing with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = "42" with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = 0 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = -1 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = 1.5 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = 4294967296 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = null with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects id = missing with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects expectedStock = null with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects expectedStock = -1 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects expectedStock = 1.5 with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects expectedStock = "10" with exactly one error, on the field 0ms
+ ✓ src/products/dto/update-stock.dto.spec.ts > UpdateStockDto (U-DTO-U) > rejects expectedStock = 4294967296 with exactly one error, on the field 0ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > create > U-SVC-01 inserts the 4 fields, then returns the row as re-read by id 180ms
+ ✓ src/products/dto/product-response.dto.spec.ts > ProductResponseDto.fromModel (U-RESP) > U-RESP-01 returns exactly the public fields, never deletedAt 4ms
+ ✓ src/products/dto/product-response.dto.spec.ts > ProductResponseDto.fromModel (U-RESP) > U-RESP-02 keeps price as the exact string from MySQL 0ms
+ ✓ src/products/dto/product-response.dto.spec.ts > ProductResponseDto.fromModel (U-RESP) > U-RESP-03 returns dates as ISO 8601 strings 0ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > create > U-SVC-02 maps a unique violation to 409 naming the token 5ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > create > U-SVC-03 rethrows other errors unchanged 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > findAll > U-SVC-04 pages by offset, ordered by id 5ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > findAll > U-SVC-05 12 items with limit 10 gives 2 pages 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > findAll > U-SVC-05 10 items with limit 10 gives 1 pages 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > findAll > U-SVC-05 0 items with limit 10 gives 0 pages 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > findAll > U-SVC-06 reads count and rows in one REPEATABLE READ transaction (D16) 3ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > updateStock > U-SVC-07 throws 404 when no active product has the id 3ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > updateStock > U-SVC-08 throws 409 when expectedStock differs, without updating (D13) 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > updateStock > U-SVC-09 updates and returns the re-read row when expectedStock matches 2ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > updateStock > U-SVC-09 updates and returns the re-read row when expectedStock is absent 4ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > updateStock > U-SVC-10 locks the row FOR UPDATE and does everything in that transaction (D13) 6ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > remove > U-SVC-11 throws 404 when nothing was deleted 4ms
+ ✓ src/products/products.service.spec.ts > ProductsService (U-SVC) > remove > U-SVC-12 resolves with nothing when one product was deleted 3ms
+ ✓ src/products/products.controller.spec.ts > ProductsController (U-CTL) > U-CTL-01 create delegates the DTO and returns the result 165ms
+ ✓ src/products/products.controller.spec.ts > ProductsController (U-CTL) > U-CTL-01 findAll delegates the query and returns the result 3ms
+ ✓ src/products/products.controller.spec.ts > ProductsController (U-CTL) > U-CTL-01 updateStock delegates the DTO and returns the result 2ms
+ ✓ src/products/products.controller.spec.ts > ProductsController (U-CTL) > U-CTL-01 remove delegates the id and returns nothing 2ms
+ ✓ src/products/products.controller.spec.ts > ProductsController (U-CTL) > U-CTL-02 status codes: remove 204, updateStock 200, create 201 0ms
+
+ Test Files  9 passed (9)
+      Tests  145 passed (145)
+   Start at  14:13:08
+   Duration  3.46s (transform 567ms, setup 0ms, import 17.71s, tests 720ms, environment 2ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |      92 |    74.46 |      80 |   91.86 |                   
+ common/pipes      |   42.85 |        0 |       0 |   42.85 |                   
+  parse-id.pipe.ts |   42.85 |        0 |       0 |   42.85 | 17-23             
+ database          |   86.36 |    91.66 |    62.5 |      85 |                   
+  ...tion-check.ts |   77.77 |       75 |      50 |      75 | 24-27             
+  migrator.ts      |       0 |      100 |       0 |       0 | 14                
+ ...ase/migrations |      50 |      100 |       0 |      50 |                   
+  ...e-products.ts |   33.33 |      100 |       0 |   33.33 | 17-35             
+ products          |   97.14 |    91.66 |     100 |   97.14 |                   
+  ...ts.service.ts |   96.55 |    91.66 |     100 |   96.55 | 44                
+ products/dto      |     100 |     87.5 |     100 |     100 |                   
+  ...sponse.dto.ts |     100 |       50 |     100 |     100 | 29                
+ products/models   |     100 |       50 |     100 |     100 |                   
+  product.model.ts |     100 |       50 |     100 |     100 | 63-66             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 92% ( 115/125 )
+Branches     : 74.46% ( 35/47 )
+Functions    : 80% ( 24/30 )
+Lines        : 91.86% ( 113/123 )
+================================================================================
+
+# Exit code: 0

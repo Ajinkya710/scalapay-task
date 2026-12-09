@@ -18,7 +18,7 @@ No implementation code before step 4.
 | 1 | Save this plan and the decisions (PLAN.md, DECISIONS.md). Docs only | done |
 | 2 | Brainstorm edge cases per endpoint with the owner: validation, data integrity, concurrency, database failures. Record outcomes here and in DECISIONS.md | done (see [Edge cases](#edge-cases-step-2-outcome)) |
 | 3 | Write the detailed test plan (every case: layer, input, expected status/body/DB state) in [TEST-PLAN.md](./TEST-PLAN.md), then wait for approval | done (approved 2026-12-09) |
-| 4 | Write all tests (Phase 0 included) → run → confirm each fails for the right reason → commit the failing tests → implement Phase 0, then POST → GET → PATCH → DELETE until green → `/wrap-feature` | failing tests written and verified red 2026-12-09; the owner commits them; implementation waits for the owner's go |
+| 4 | Write all tests (Phase 0 included) → run → confirm each fails for the right reason → commit the failing tests → implement Phase 0, then POST → GET → PATCH → DELETE until green → `/wrap-feature` | done 2026-12-09: red baseline approved and committed by the owner (842900c); Phase 0 and the 4 slices implemented with no test file changed; 145 unit + 153 e2e tests green. Every red/green run is in [docs/evidence](../evidence/README.md) |
 
 ## Decisions (summary)
 | # | Topic | Choice |
@@ -55,7 +55,7 @@ No implementation code before step 4.
   Connection settings reuse `createSequelizeOptions()` (TLS, root refusal, required variables).
 - Move `ValidationPipe` + Swagger setup from `src/main.ts` into `configureApp(app)` in `src/app.setup.ts`,
   used by both `main.ts` and the e2e tests.
-- `scripts/export-openapi.ts` + `openapi:export` script → `docs/api/openapi.json`, built without a database
+- `src/scripts/export-openapi.ts` (moved under `src/` during implementation, see DECISIONS I5) + `openapi:export` script → `docs/api/openapi.json`, built without a database
   (`NestFactory.create(AppModule, { preview: true })`; fallback: a test module with Sequelize overridden).
 - `vitest.config.e2e.ts`: `fileParallelism: false` (the test database is shared).
 - `.claude/skills/wrap-feature/SKILL.md` (D12).
@@ -66,24 +66,28 @@ src/
 ├─ main.ts                      # bootstrap → configureApp()
 ├─ app.setup.ts                 # configureApp(): pipes + Swagger
 ├─ app.module.ts
-├─ common/filters/sequelize-exception.filter.ts (+spec)   # A6
+├─ common/
+│  ├─ filters/sequelize-exception.filter.ts (+spec)   # A6
+│  └─ pipes/parse-id.pipe.ts                          # path id rule (E1), added in implementation
 ├─ database/
 │  ├─ database.config.ts (+spec)
 │  ├─ migrator.ts, migrate.ts
+│  ├─ migration-check.ts (+spec)                      # fail fast on pending migrations (D14)
 │  └─ migrations/{index.ts, 2026120801-create-products.ts}
-└─ products/
-   ├─ products.module.ts
-   ├─ products.controller.ts (+spec)
-   ├─ products.service.ts (+spec)
-   ├─ models/product.model.ts
-   └─ dto/{create-product, update-stock, list-products-query,
-           product-response, paginated-products-response}.dto.ts (+ validation specs)
+├─ products/
+│  ├─ products.module.ts
+│  ├─ products.controller.ts (+spec)
+│  ├─ products.service.ts (+spec)
+│  ├─ models/product.model.ts
+│  └─ dto/{create-product, update-stock, list-products-query,
+│          product-response, paginated-products-response}.dto.ts (+ validation specs)
+└─ scripts/export-openapi.ts                          # moved under src/ (DECISIONS I5)
 test/
 ├─ helpers/test-app.ts          # AppModule + configureApp + migrator.up() + truncate
-└─ products.e2e-spec.ts
-scripts/export-openapi.ts
+├─ migrations.e2e-spec.ts, products.e2e-spec.ts, errors.e2e-spec.ts
 docs/
 ├─ api/openapi.json
+├─ evidence/                    # every red/green test run (owner request)
 ├─ process/{PLAN.md, DECISIONS.md, TEST-PLAN.md}
 └─ report/feature-report.html
 .claude/skills/wrap-feature/SKILL.md

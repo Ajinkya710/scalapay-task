@@ -1,0 +1,64 @@
+# Red baseline: e2e tests before any implementation
+# Date:         2026-12-09T01:41:46Z
+# Commit:       842900c
+# Working tree: clean
+# Command:      npx vitest run --config ./vitest.config.e2e.ts
+
+
+ RUN  v4.1.12 D:/Study/scalapay-task/products-service
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/errors.e2e-spec.ts [ test/errors.e2e-spec.ts ]
+Error: Cannot find module '../../src/app.setup.js' imported from D:/Study/scalapay-task/products-service/test/helpers/test-app.ts
+ ❯ test/helpers/test-app.ts:7:1
+      5| import request from 'supertest';
+      6| import { AppModule } from '../../src/app.module.js';
+      7| import { configureApp } from '../../src/app.setup.js';
+       | ^
+      8| import { createMigrator } from '../../src/database/migrator.js';
+      9|
+ ❯ test/errors.e2e-spec.ts:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/migrations.e2e-spec.ts [ test/migrations.e2e-spec.ts ]
+Error: Cannot find module '../src/database/migrator.js' imported from D:/Study/scalapay-task/products-service/test/migrations.e2e-spec.ts
+ ❯ test/migrations.e2e-spec.ts:4:1
+      2| import { QueryTypes } from 'sequelize';
+      3| import { Sequelize } from 'sequelize-typescript';
+      4| import { createMigrator } from '../src/database/migrator.js';
+       | ^
+      5| import { compileAppModule, truncateProducts } from './helpers/test-app…
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/products.e2e-spec.ts [ test/products.e2e-spec.ts ]
+Error: Cannot find module '../../src/app.setup.js' imported from D:/Study/scalapay-task/products-service/test/helpers/test-app.ts
+ ❯ test/helpers/test-app.ts:7:1
+      5| import request from 'supertest';
+      6| import { AppModule } from '../../src/app.module.js';
+      7| import { configureApp } from '../../src/app.setup.js';
+       | ^
+      8| import { createMigrator } from '../../src/database/migrator.js';
+      9|
+ ❯ test/products.e2e-spec.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  12:41:48
+   Duration  3.77s (transform 110ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+
+# Exit code: 1

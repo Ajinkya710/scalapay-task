@@ -1,0 +1,399 @@
+# GET /products before implementing it: red (route missing -> 404)
+# Date:         2026-12-09T02:22:25Z
+# Commit:       842900c
+# Working tree: 21 uncommitted path(s): implementation in progress
+# Command:      npx vitest run --config ./vitest.config.e2e.ts test/products.e2e-spec.ts -t GET /products
+# Env override: DB_TEST_SSL_VERIFY=false set in the shell (local self-signed certificate; .env is never read)
+
+
+ RUN  v4.1.12 D:/Study/scalapay-task/products-service
+
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-01 creates a product: 201, exact public shape, row stored
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-02 price "12" is returned as "12.00"
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-02 price "12.5" is returned as "12.50"
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-03 the POST response equals the item later returned by GET
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-04 trims the name
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-05 stores and returns emoji intact (utf8mb4)
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: token of 64 chars
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: name of 255 chars
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: stock 0
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: stock 4294967295
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: price "0.01"
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: price "99999999.99"
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-07 allows two products with the same name
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12.505"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "0"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "0.00"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "-1"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "-0.01"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "100000000.00"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "999999999"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "1e3"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "+12"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = ".5"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12."
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "012.5"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = " 12.50"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12,50"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = ""
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = 12.5
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = null
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = missing
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = 1.5
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = -1
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = "5"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = "abc"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = 4294967296
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = null
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = true
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = missing
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = ""
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "A" x 65
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = " SKU-1"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "SKU 1"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "SKU/1"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "skü"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = 123
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = null
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = missing
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = ""
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "   "
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "N" x 256
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "Mug\u0000"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "Line\nBreak"
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = 42
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = null
+ ↓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = missing
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field id
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field createdAt
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field deletedAt
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field foo
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is an array
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is a JSON string
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is malformed JSON
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is empty
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-16 rejects a body larger than 100 kB with 413
+ ↓ test/products.e2e-spec.ts > POST /products > E-POST-17 reports every invalid field at once
+ ↓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-20 the same token twice: 409, one row
+ ↓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-21 the same token in another case: 409 (D6)
+ ↓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-22 a deleted product's token stays reserved, in any case (D7)
+ ↓ test/products.e2e-spec.ts > POST /products > concurrency (owner checklist 3) > E-POST-30 two simultaneous creates with the same token: one 201, one 409
+ ↓ test/products.e2e-spec.ts > POST /products > concurrency (owner checklist 3) > E-POST-31 ten simultaneous creates, same token in mixed case: one 201, nine 409
+ × test/products.e2e-spec.ts > GET /products > E-GET-01 empty table 43ms
+   → expected 404 to be 200 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-02 defaults: first 10 by ascending id 21ms
+   → expected 404 to be 200 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-03 page 2 holds the remainder 15ms
+   → Cannot read properties of undefined (reading 'map')
+ × test/products.e2e-spec.ts > GET /products > E-GET-04 page 3 of 5 14ms
+   → Cannot read properties of undefined (reading 'map')
+ × test/products.e2e-spec.ts > GET /products > E-GET-05 past the last page: 200, empty data, real totals 16ms
+   → expected 404 to be 200 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-06 limit boundaries 1 and 100 are accepted 20ms
+   → expected 404 to be 200 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-07 deleted products are excluded from data and totals 60ms
+   → expected 404 to be 204 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-08 items have the public shape 24ms
+   → undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=0 10ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1000 10ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=101 11ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=-1 10ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1.5 11ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=abc 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit= 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=-1 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=0 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=1.5 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=abc 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page= 10ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-12 rejects a repeated page parameter 9ms
+   → expected 404 to be 400 // Object.is equality
+ × test/products.e2e-spec.ts > GET /products > E-GET-13 rejects an unknown parameter 10ms
+   → expected 404 to be 400 // Object.is equality
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-01 sets the stock; only stock and updatedAt change
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-02 setting the current value again is a 200, not a 404
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-03 accepts boundary stock 0
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-03 accepts boundary stock 4294967295
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-04 updates when expectedStock matches (D13)
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-05 refuses with 409 when expectedStock differs, stock unchanged (D13)
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-06 unknown id: 404
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-07 soft-deleted product: 404, row untouched
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = 1.5
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = -1
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = "5"
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = "abc"
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = 4294967296
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = null
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = missing
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = "42"
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 0
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = -1
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 1.5
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 4294967296
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = null
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = missing
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = null
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = -1
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = 1.5
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = "10"
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field price
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field name
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field productToken
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-14 empty body: 400 naming id and stock
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-20 two simultaneous PATCHes with the same expectedStock: one 200, one 409
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-21 two simultaneous PATCHes without expectedStock: both 200, last write wins
+ ↓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-22 PATCH racing DELETE never edits or describes a deleted product (20 rounds)
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-01 soft delete: 204, empty body, row kept with deletedAt (D3)
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-02 the deleted product disappears from the list
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-03 deleting the same product twice: 204, then 404 (owner checklist 4, D15)
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-04 unknown id: 404
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id abc with 400
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 1.5 with 400
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 0 with 400
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id -1 with 400
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 4294967296 with 400
+ ↓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-06 two simultaneous deletes: one 204, one 404 (owner checklist 4)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-01 empty table
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/products.e2e-spec.ts:367:24
+    365|   it('E-GET-01 empty table', async () => {
+    366|     const res = await list();
+    367|     expect(res.status).toBe(200);
+       |                        ^
+    368|     expect(res.body).toEqual({
+    369|       data: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-02 defaults: first 10 by ascending id
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/products.e2e-spec.ts:378:24
+    376|     const res = await list();
+    377|
+    378|     expect(res.status).toBe(200);
+       |                        ^
+    379|     expect(res.body.data.map((p: ProductJson) => p.id)).toEqual(
+    380|       ids.slice(0, 10),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-03 page 2 holds the remainder
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/products.e2e-spec.ts:394:26
+    392|     const res = await list('?page=2&limit=10');
+    393|
+    394|     expect(res.body.data.map((p: ProductJson) => p.id)).toEqual(ids.sl…
+       |                          ^
+    395|     expect(res.body.meta).toEqual({
+    396|       page: 2,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-04 page 3 of 5
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/products.e2e-spec.ts:407:26
+    405|     const res = await list('?page=3&limit=5');
+    406|
+    407|     expect(res.body.data.map((p: ProductJson) => p.id)).toEqual(
+       |                          ^
+    408|       ids.slice(10, 12),
+    409|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-05 past the last page: 200, empty data, real totals
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/products.e2e-spec.ts:422:24
+    420|     const res = await list('?page=99');
+    421|
+    422|     expect(res.status).toBe(200);
+       |                        ^
+    423|     expect(res.body).toEqual({
+    424|       data: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-06 limit boundaries 1 and 100 are accepted
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/products.e2e-spec.ts:433:24
+    431|
+    432|     const one = await list('?limit=1');
+    433|     expect(one.status).toBe(200);
+       |                        ^
+    434|     expect(one.body.data.map((p: ProductJson) => p.id)).toEqual([ids[0…
+    435|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-07 deleted products are excluded from data and totals
+AssertionError: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ ❯ test/products.e2e-spec.ts:451:38
+    449|     const b = await created();
+    450|     const c = await created();
+    451|     expect((await del(b.id)).status).toBe(204);
+       |                                      ^
+    452|
+    453|     const res = await list();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-08 items have the public shape
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/products.e2e-spec.ts:460:12
+    458|   it('E-GET-08 items have the public shape', async () => {
+    459|     await created({ price: '7' });
+    460|     const [item] = (await list()).body.data as ProductJson[];
+       |            ^
+    461|
+    462|     expect(Object.keys(item).sort()).toEqual(PUBLIC_KEYS);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=0
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1000
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=101
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=-1
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1.5
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=abc
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ expectValidationError test/helpers/test-app.ts:131:27
+    129|   field: string,
+    130| ): void {
+    131|   expect(response.status).toBe(400);
+       |                           ^
+    132|   expect(response.body).toMatchObject({
+    133|     statusCode: 400,
+ ❯ test/products.e2e-spec.ts:471:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=-1
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=0
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=1.5
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=abc
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ expectValidationError test/helpers/test-app.ts:131:27
+    129|   field: string,
+    130| ): void {
+    131|   expect(response.status).toBe(400);
+       |                           ^
+    132|   expect(response.body).toMatchObject({
+    133|     statusCode: 400,
+ ❯ test/products.e2e-spec.ts:478:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-12 rejects a repeated page parameter
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ expectValidationError test/helpers/test-app.ts:131:27
+    129|   field: string,
+    130| ): void {
+    131|   expect(response.status).toBe(400);
+       |                           ^
+    132|   expect(response.body).toMatchObject({
+    133|     statusCode: 400,
+ ❯ test/products.e2e-spec.ts:483:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  test/products.e2e-spec.ts > GET /products > E-GET-13 rejects an unknown parameter
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ test/products.e2e-spec.ts:488:24
+    486|   it('E-GET-13 rejects an unknown parameter', async () => {
+    487|     const res = await list('?sort=name');
+    488|     expect(res.status).toBe(400);
+       |                        ^
+    489|     expect(res.body.message).toContain('property sort should not exist…
+    490|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  22 failed | 114 skipped (136)
+   Start at  13:22:26
+   Duration  3.23s (transform 172ms, setup 0ms, import 2.22s, tests 788ms, environment 0ms)
+
+
+# Exit code: 1

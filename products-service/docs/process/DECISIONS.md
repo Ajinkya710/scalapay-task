@@ -233,3 +233,52 @@ the infrastructure, before this log existed (backfilled).
   - **Transient DB errors → 503** (connection refused/lost, pool exhausted, lock-wait timeout), extending A6; everything else 500, never SQL in a response.
   - **Index `(deletedAt, id)`** for the list query and its count.
   - **Out of scope:** authentication, rate limiting, a restore endpoint, decrementing stock on orders.
+
+---
+
+## Implementation (plan step 4)
+
+Choices made while writing the code against the committed red tests (842900c). No test file was changed.
+
+### I1. Umzug keeps its own `SequelizeMeta` table
+- **Date / Source:** 2026-12-09, implementation
+- **Context:** Umzug's `SequelizeStorage` records applied migrations in a `SequelizeMeta` table and creates it on first use with `Model.sync()` (a `CREATE TABLE IF NOT EXISTS` for that one table). AGENTS.md allows `sequelize.sync()` only in e2e setup.
+- **Options:** (a) use `SequelizeStorage` as is; (b) write a custom storage that creates the table with raw SQL.
+- **Choice:** (a).
+- **Why:** It is migration bookkeeping, not the app's schema: `products` and every future table come only from migrations, and `synchronize` is explicitly off (A4). A custom storage would re-implement Umzug's for no behavioural gain.
+
+### I2. Create: insert and re-read in one transaction
+- **Date / Source:** 2026-12-09, implementation
+- **Context:** E1 requires re-reading the row after insert. Without a transaction, a DELETE arriving between the insert and the re-read would make POST find nothing.
+- **Choice:** `INSERT` and `SELECT` share one transaction: the re-read always sees the new row, and a concurrent delete waits for the commit. The 409 still comes from the unique index (no check-then-insert).
+- **Why:** POST never needs an undocumented status for a race; the cost is one short transaction.
+
+### I3. `page` has an upper bound of 9007199254740991 (`Number.MAX_SAFE_INTEGER`): **needs the owner's OK**
+- **Date / Source:** 2026-12-09, implementation (the plan only said `page` ≥ 1)
+- **Context:** A huge `page` (e.g. `?page=99999999999999999999`) passes "integer ≥ 1", but `(page - 1) * limit` then becomes a float like `1e+21`, which Sequelize writes into SQL verbatim: MySQL rejects it and the client gets a 500.
+- **Options:** (a) reject such pages with 400; (b) leave it (500); (c) clamp to the last page.
+- **Choice:** (a) `@Max(Number.MAX_SAFE_INTEGER)`: the offset stays an exact integer, and every page up to that bound is a normal 200 (empty past the end, A5).
+- **Why:** A bad request is a 400, not a 500. **This changes which requests get 400, so it is an API-contract detail awaiting the owner's confirmation.** No test covers it (none was written for it), so reverting is a one-line change.
+
+### I4. Path ids validated by a small `ParseIdPipe`
+- **Date / Source:** 2026-12-09, implementation
+- **Context:** E1: ids are integers 1–4294967295 everywhere. Nest's `ParseIntPipe` accepts `0`, `-1` and `4294967296`.
+- **Choice:** `src/common/pipes/parse-id.pipe.ts`: digits only, 1–4294967295, otherwise 400 `id must be an integer from 1 to 4294967295` in Nest's default body (D4).
+- **Why:** Same rule and error shape as ids in bodies; reusable by future `:id` routes.
+
+### I5. OpenAPI export script lives in `src/scripts/`, runs from the build
+- **Date / Source:** 2026-12-09, implementation (the plan said `scripts/export-openapi.ts`)
+- **Context:** The Swagger compiler plugin (nest-cli.json) runs only in `nest build`, and `tsconfig.build.json` compiles only `src/`.
+- **Choice:** `src/scripts/export-openapi.ts`; `npm run openapi:export` = `nest build && node dist/scripts/export-openapi.js`. It uses `NestFactory.create(AppModule, { preview: true })`, so no database is needed.
+- **Why:** The exported contract is built exactly like the running app's.
+
+### I6. Swagger decorators written out on every DTO
+- **Date / Source:** 2026-12-09, implementation
+- **Context:** Vitest compiles TypeScript without the Swagger compiler plugin, so the e2e test of `/docs-json` (E-X-05) would see empty DTO schemas.
+- **Choice:** Explicit `@ApiProperty` / `@ApiPropertyOptional` (with examples, limits and patterns) on all DTOs, and explicit `@Api…Response` decorators for every documented status.
+- **Why:** The document is the same under Vitest, `nest build` and the export script, and reads better than inferred metadata.
+
+### I7. Test runs kept as evidence
+- **Date / Source:** 2026-12-09, owner (when approving the red baseline)
+- **Choice:** Every stage's test run is saved as plain text in `docs/evidence/`, indexed in [docs/evidence/README.md](../evidence/README.md): the red baseline, the red run before each endpoint (route missing → 404), the green run after it, and the final runs.
+- **Why:** Shows each red → green step of the TDD process, not just the end state.

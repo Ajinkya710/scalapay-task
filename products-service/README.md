@@ -1,126 +1,254 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# products-service
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS microservice that manages products: create, list (paginated), update stock and delete.
+NestJS 12 · Sequelize (sequelize-typescript) · MySQL 8.4 · Vitest · Swagger.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- **API contract:** [docs/api/openapi.json](docs/api/openapi.json), or Swagger UI at `/docs` while the app runs
+- **Plan, decisions, test plan:** [docs/process](docs/process/)
+- **Feature report:** [docs/report/feature-report.html](docs/report/feature-report.html)
+- **Test evidence (every red → green run):** [docs/evidence](docs/evidence/README.md)
 
-## Description
+## Setup
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+Requires Node.js 24 and Docker.
 
 ```bash
-$ npm install
+npm install
+cp .env.example .env        # then fill in every empty value (passwords)
+docker compose up -d        # mysql (ecommerce, port 3306) + mysql-test (ecommerce_test, port 3307)
+npm run db:migrate          # creates the tables; the app refuses to start until this has run
 ```
 
-## Compile and run the project
+All credentials come from `.env`; nothing has a default. The app connects with a dedicated user per
+database (never root) and always over TLS. The local containers use self-signed certificates, so
+`.env.example` sets `DB_SSL_VERIFY=false` and `DB_TEST_SSL_VERIFY=false`: keep both in your `.env`.
+
+## Run
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run start:dev           # watch mode, http://localhost:3000 (PORT in .env)
+npm run build && npm run start:prod
 ```
 
-## Run tests
+## Database migrations
+
+Schema changes go through migrations only (`src/database/migrations`, run by Umzug); the app never
+creates or alters tables itself.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run db:migrate          # apply pending migrations
+npm run db:migrate:undo     # revert the last one
 ```
 
-## Deployment
+If a migration is pending, the app stops at startup with
+`Pending database migrations: <names>. Run "npm run db:migrate" first.`
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Tests
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm test                    # unit tests
+npm run test:e2e            # e2e: real HTTP against the ecommerce_test database (needs docker compose up -d)
+npm run test:cov            # unit tests with coverage
+npm run lint && npx tsc --noEmit
+npm run openapi:export      # regenerate docs/api/openapi.json (no database needed)
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The e2e tests run the real migrations against `ecommerce_test`, which lives in memory and starts
+empty on every container start.
+
+## API
+
+Base URL `http://localhost:3000`. Bodies are JSON. Errors use Nest's standard shape
+`{ statusCode, message, error }`; validation errors list every invalid field in `message`.
+The responses below were captured from the running app.
+
+| Action | Route | Success | Errors |
+|---|---|---|---|
+| Create | `POST /products` | 201 + product | 400 invalid body · 409 token already used |
+| List | `GET /products?page=1&limit=10` | 200 + `{ data, meta }` | 400 invalid page/limit |
+| Update stock | `PATCH /products/stock` | 200 + product | 400 invalid body · 404 not found · 409 `expectedStock` mismatch |
+| Delete | `DELETE /products/:id` | 204, no body | 400 invalid id · 404 not found |
+
+Rules worth knowing:
+- **price** is a **string** with up to 2 decimals, greater than 0 and at most `99999999.99`
+  (`"12.5"` is stored and returned as `"12.50"`). A JSON number is rejected, so no floating-point value
+  is ever involved.
+- **stock** and **id** are JSON integers (`0`–`4294967295` for stock, from `1` for ids); strings like `"5"` are rejected.
+- **productToken** is 1–64 letters, digits, `-` or `_`, unique **ignoring case** (`SKU-001` and
+  `sku-001` collide). A deleted product keeps its token forever.
+- **Delete is a soft delete**: the product disappears from the API, but its row stays for history.
+- Unknown fields or query parameters are rejected with 400.
+- If the database is unreachable or a lock wait times out, the API answers 503
+  (`Service temporarily unavailable`) so clients know to retry; other failures are a generic 500.
+
+### Create a product
+
+```bash
+curl -X POST http://localhost:3000/products \
+  -H 'Content-Type: application/json' \
+  -d '{"productToken":"SKU-001","name":"Ceramic Mug","price":"12.50","stock":100}'
+```
+
+`201 Created`
+```json
+{
+  "id": 1,
+  "productToken": "SKU-001",
+  "name": "Ceramic Mug",
+  "price": "12.50",
+  "stock": 100,
+  "createdAt": "2026-12-09T02:35:06.000Z",
+  "updatedAt": "2026-12-09T02:35:06.000Z"
+}
+```
+
+Invalid body: `400 Bad Request`, every problem listed
+```bash
+curl -X POST http://localhost:3000/products \
+  -H 'Content-Type: application/json' \
+  -d '{"productToken":"SKU 003","name":"  ","price":12.5,"stock":-1}'
+```
+```json
+{
+  "message": [
+    "productToken must be 1-64 characters: letters, digits, \"-\" or \"_\"",
+    "name must be longer than or equal to 1 characters",
+    "price must be a decimal string greater than 0 and at most 99999999.99, with up to 2 decimal places (e.g. \"12.50\")",
+    "price must be a string",
+    "stock must not be less than 0"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+Token already used (in any case): `409 Conflict`
+```bash
+curl -X POST http://localhost:3000/products \
+  -H 'Content-Type: application/json' \
+  -d '{"productToken":"sku-001","name":"Another Mug","price":"9.99","stock":5}'
+```
+```json
+{ "message": "productToken 'sku-001' already exists", "error": "Conflict", "statusCode": 409 }
+```
+
+### List products
+
+`page` (default 1, from 1) and `limit` (default 10, 1–100). Products that are not deleted, by
+ascending id. A page past the end returns empty `data` with the real totals.
+
+```bash
+curl 'http://localhost:3000/products?page=1&limit=10'
+```
+
+`200 OK`
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "productToken": "SKU-001",
+      "name": "Ceramic Mug",
+      "price": "12.50",
+      "stock": 100,
+      "createdAt": "2026-12-09T02:35:06.000Z",
+      "updatedAt": "2026-12-09T02:35:06.000Z"
+    },
+    {
+      "id": 2,
+      "productToken": "SKU-002",
+      "name": "Tea Pot",
+      "price": "34.00",
+      "stock": 15,
+      "createdAt": "2026-12-09T02:35:06.000Z",
+      "updatedAt": "2026-12-09T02:35:06.000Z"
+    }
+  ],
+  "meta": { "page": 1, "limit": 10, "totalItems": 2, "totalPages": 1 }
+}
+```
+
+```bash
+curl 'http://localhost:3000/products?limit=1000'
+```
+`400 Bad Request`
+```json
+{ "message": ["limit must not be greater than 100"], "error": "Bad Request", "statusCode": 400 }
+```
+
+### Update stock
+
+The product id and the new stock go in the body; the new value replaces the current one.
+
+```bash
+curl -X PATCH http://localhost:3000/products/stock \
+  -H 'Content-Type: application/json' \
+  -d '{"id":1,"stock":80}'
+```
+
+`200 OK`
+```json
+{
+  "id": 1,
+  "productToken": "SKU-001",
+  "name": "Ceramic Mug",
+  "price": "12.50",
+  "stock": 80,
+  "createdAt": "2026-12-09T02:35:06.000Z",
+  "updatedAt": "2026-12-09T02:35:06.000Z"
+}
+```
+
+Optional **`expectedStock`**: update only if the stock is still what you last read. If someone
+changed it in between (here another client had set it to 75), nothing is updated and you get `409 Conflict`:
+```bash
+curl -X PATCH http://localhost:3000/products/stock \
+  -H 'Content-Type: application/json' \
+  -d '{"id":1,"stock":70,"expectedStock":80}'
+```
+```json
+{ "message": "Stock changed: expected 80, found 75", "error": "Conflict", "statusCode": 409 }
+```
+
+Unknown or deleted product: `404 Not Found`
+```bash
+curl -X PATCH http://localhost:3000/products/stock \
+  -H 'Content-Type: application/json' \
+  -d '{"id":999,"stock":1}'
+```
+```json
+{ "message": "Product 999 not found", "error": "Not Found", "statusCode": 404 }
+```
+
+### Delete a product
+
+```bash
+curl -i -X DELETE http://localhost:3000/products/2
+```
+`204 No Content`, empty body. Deleting it again, or an unknown id: `404 Not Found`
+```json
+{ "message": "Product 2 not found", "error": "Not Found", "statusCode": 404 }
+```
+An id that is not a whole number from 1 to 4294967295 (`/products/abc`): `400 Bad Request`
+```json
+{ "message": "id must be an integer from 1 to 4294967295", "error": "Bad Request", "statusCode": 400 }
+```
+
+## Project structure
+
+```
+src/
+├─ main.ts, app.setup.ts, app.module.ts   # bootstrap; pipes, error filter and Swagger in configureApp()
+├─ common/                                # database error filter (503/500), path id pipe
+├─ database/                              # connection config, migrations, migrator, startup check
+├─ products/                              # module, controller, service, model, DTOs (+ unit specs)
+└─ scripts/export-openapi.ts
+test/                                     # e2e specs and helpers
+docs/                                     # API contract, process docs, report, test evidence
+```
 
 ## Observability
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+The app is instrumented with [NestJS Observe](https://observe.nestjs.com). To connect it, run
+`npx @nestjs/observe link` (writes `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET` into `.env`); in
+production, set both in the environment instead.

@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { createSequelizeOptions } from './database/database.config.js';
+import { PendingMigrationsCheck } from './database/migration-check.js';
+import { ProductsModule } from './products/products.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,8 +25,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'products-service',
     }),
+    ProductsModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  // Refuses to start while database migrations are pending (D14).
+  providers: [PendingMigrationsCheck],
 })
 export class AppModule {}
