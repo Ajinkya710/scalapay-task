@@ -171,6 +171,8 @@ Valid: none given → `page 1, limit 10`; `page "2"`, `limit "1"`, `limit "100"`
 | E-GET-11 | **page** `-1`, `0`, `1.5`, `abc`, empty (`page=`) | 400 naming `page` |
 | E-GET-12 | `page=1&page=2` | 400 |
 | E-GET-13 | unknown parameter `sort=name` | 400 `property sort should not exist` |
+| E-GET-14 | **Added 2026-12-09 (I3, owner's request).** `page=9007199254740991` (the maximum), 1 product | 200, `data: []`, `meta { page: 9007199254740991, limit: 10, totalItems: 1, totalPages: 1 }` (the cap is inclusive) |
+| E-GET-15 | **Added 2026-12-09 (I3, owner's request).** `page=9007199254740992`; `page=99999999999999999999` | 400, `message: ["page must not be greater than 9007199254740991"]`. Without the cap: 200 and 500 (`LIMIT 1e+21`) |
 
 ### PATCH /products/stock
 | ID | Case | Expected |

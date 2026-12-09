@@ -3,33 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>Products Feature Report</title>
 <style>
   :root {
+    color-scheme: light;
     --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1b; --muted: #5f5f5a; --border: #deded8;
     --accent: #1f5fbf; --ok: #1b7a3d; --ok-bg: #e6f4ea; --warn: #8a5a00; --warn-bg: #fff4d6;
     --red: #b3261e; --red-bg: #fbe9e7; --code-bg: #f0f0ec;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #161615; --surface: #1f1f1d; --text: #ececea; --muted: #a3a39d; --border: #34342f;
       --accent: #7fb0ff; --ok: #7bd197; --ok-bg: #1b3324; --warn: #f0c15a; --warn-bg: #3a2f12;
       --red: #f28b82; --red-bg: #3b1d1b; --code-bg: #2a2a27;
     }
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #161615; --surface: #1f1f1d; --text: #ececea; --muted: #a3a39d; --border: #34342f;
+    --accent: #7fb0ff; --ok: #7bd197; --ok-bg: #1b3324; --warn: #f0c15a; --warn-bg: #3a2f12;
+    --red: #f28b82; --red-bg: #3b1d1b; --code-bg: #2a2a27;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip;
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 1040px; margin: 0 auto; padding-block: 32px 64px; }
   h1 { font-size: 28px; margin: 0 0 4px; }
   h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
   p, li { color: var(--text); }
-  .sub { color: var(--muted); margin: 0 0 20px; }
+  .sub { color: var(--muted); margin: 0 0 6px; }
+  .finding { font-size: 17px; margin: 0 0 20px; }
   a { color: var(--accent); }
-  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px;
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere;
     font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
   .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 13px; }
   .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
@@ -37,12 +49,12 @@
   th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { font-size: 13px; color: var(--muted); font-weight: 600; }
   tr:last-child td { border-bottom: 0; }
-  td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .pass { color: var(--ok); background: var(--ok-bg); }
   .fail { color: var(--red); background: var(--red-bg); }
   .pend { color: var(--warn); background: var(--warn-bg); }
-  .callout { background: var(--warn-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .callout { background: var(--ok-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
   .callout p { margin: 4px 0; }
   ul { padding-left: 20px; }
 </style>
@@ -51,33 +63,35 @@
 <main>
   <h1>Products feature report</h1>
   <p class="sub">products-service · NestJS 12 + Sequelize + MySQL 8.4 · updated 2026-12-09</p>
+  <p class="finding">All four endpoints are done: 145 unit and 156 e2e tests pass, every test was seen failing first,
+    and no owner decision is pending.</p>
 
   <div class="stats">
     <div class="stat"><b>4</b><span>endpoints</span></div>
     <div class="stat"><b>145 / 145</b><span>unit tests passing</span></div>
-    <div class="stat"><b>153 / 153</b><span>e2e tests passing (real MySQL)</span></div>
+    <div class="stat"><b>156 / 156</b><span>e2e tests passing (real MySQL)</span></div>
     <div class="stat"><b>91.9%</b><span>unit coverage (lines)</span></div>
     <div class="stat"><b>98.1%</b><span>e2e coverage (lines)</span></div>
   </div>
 
-  <h2>Needs the owner</h2>
+  <h2>Owner sign-off (2026-12-09)</h2>
   <div class="callout">
-    <p><span class="pill pend">decision</span> <strong>I3</strong>: <code>page</code> now has an upper bound
-      (9007199254740991). Without it, a huge page number makes MySQL reject the query and the client gets a 500.
-      It changes which requests get 400, so it waits for your OK. See <a href="../process/DECISIONS.md">DECISIONS.md</a>.</p>
-    <p><span class="pill pend">environment</span> The local <code>.env</code> appears to lack
-      <code>DB_TEST_SSL_VERIFY=false</code> (from <code>.env.example</code>): e2e runs failed TLS verification against the
-      self-signed test container until it was set in the shell. Probably <code>DB_SSL_VERIFY=false</code> too.</p>
-    <p><span class="pill pend">lint</span> 3 <code>unbound-method</code> warnings in
-      <code>src/products/products.controller.spec.ts</code> (U-CTL-02 reads the handlers to inspect their metadata).
-      Warnings only, lint exits 0. Left untouched: test files are not changed during implementation.</p>
+    <p><span class="pill pass">approved</span> <strong>I3</strong>: <code>page</code> is capped at 9007199254740991.
+      Above it the client now gets 400 <code>page must not be greater than 9007199254740991</code> instead of a 500.
+      Approved once an e2e test existed: E-GET-14/15 were added and
+      <a href="../evidence/12-page-cap-red.e2e.txt">seen red with the cap removed</a> (200 and 500), then
+      <a href="../evidence/13-page-cap-green.e2e.txt">green</a>.</p>
+    <p><span class="pill pass">resolved</span> <strong>Environment</strong>: the owner added
+      <code>DB_TEST_SSL_VERIFY=false</code> to the local <code>.env</code>; the final runs need no shell override.</p>
+    <p><span class="pill pass">approved</span> <strong>I8</strong>: oxlint's <code>unbound-method</code> is off for test files,
+      which removes the 3 warnings from U-CTL-02 without touching the test. Lint and types are clean.</p>
   </div>
 
   <h2>Endpoints</h2>
   <div class="table-wrap"><table>
     <tr><th>Action</th><th>Route</th><th>Success</th><th>Errors</th></tr>
     <tr><td>Create</td><td><code>POST /products</code></td><td>201 + product</td><td>400 invalid body · 409 token exists (any case, deleted included)</td></tr>
-    <tr><td>List</td><td><code>GET /products?page&amp;limit</code></td><td>200 + <code>{ data, meta }</code></td><td>400 invalid page/limit or unknown parameter</td></tr>
+    <tr><td>List</td><td><code>GET /products?page&amp;limit</code></td><td>200 + <code>{ data, meta }</code></td><td>400 invalid page (1–9007199254740991) or limit (1–100), or unknown parameter</td></tr>
     <tr><td>Update stock</td><td><code>PATCH /products/stock</code></td><td>200 + product</td><td>400 invalid body · 404 missing/deleted · 409 <code>expectedStock</code> mismatch</td></tr>
     <tr><td>Delete (soft)</td><td><code>DELETE /products/:id</code></td><td>204, no body</td><td>400 invalid id · 404 missing/already deleted</td></tr>
     <tr><td>Any</td><td colspan="2">database unreachable or lock-wait timeout</td><td>503 <code>Service temporarily unavailable</code>; other DB errors 500, no SQL leaked</td></tr>
@@ -97,7 +111,7 @@
     <tr><td>unit</td><td><code>products.controller.spec.ts</code></td><td>delegation, status codes</td><td class="num">5</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>unit</td><td><code>sequelize-exception.filter.spec.ts</code></td><td>503 / 500 mapping, nothing leaked</td><td class="num">6</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>e2e</td><td><code>migrations.e2e-spec.ts</code></td><td>schema, MySQL guards, reversibility, startup check</td><td class="num">12</td><td><span class="pill pass">pass</span></td></tr>
-    <tr><td>e2e</td><td><code>products.e2e-spec.ts</code></td><td>POST 71 · GET 22 · PATCH 33 · DELETE 10, incl. concurrency</td><td class="num">136</td><td><span class="pill pass">pass</span></td></tr>
+    <tr><td>e2e</td><td><code>products.e2e-spec.ts</code></td><td>POST 71 · GET 25 · PATCH 33 · DELETE 10, incl. concurrency and the page cap</td><td class="num">139</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>e2e</td><td><code>errors.e2e-spec.ts</code></td><td>503 / 500, removed scaffold route, OpenAPI document</td><td class="num">5</td><td><span class="pill pass">pass</span></td></tr>
   </table></div>
 
@@ -112,8 +126,9 @@
   </table></div>
 
   <h2>TDD trail</h2>
-  <p>All tests were written first and committed failing by the owner (<code>842900c</code>). No test file changed afterwards
-    (<code>git diff 842900c</code> over spec files, <code>test/</code> and Vitest configs is empty).
+  <p>All tests were written first and committed failing by the owner (<code>842900c</code>); the implementation followed
+    (<code>c550c19</code>). No existing test was changed afterwards: <code>git diff 842900c</code> over spec files,
+    <code>test/</code> and Vitest configs removes no line. Its only content is E-GET-14/15, added at the owner's request for I3.
     Each stage's run is saved in <a href="../evidence/README.md">docs/evidence</a>.</p>
   <div class="table-wrap"><table>
     <tr><th>Stage</th><th>Red run (before)</th><th>Green run (after)</th></tr>
@@ -123,11 +138,14 @@
     <tr><td>GET /products</td><td><a href="../evidence/05-get-red.e2e.txt">22 failed (404)</a></td><td><a href="../evidence/06-get-green.e2e.txt">91 passed</a> (2 needed DELETE)</td></tr>
     <tr><td>PATCH /products/stock</td><td><a href="../evidence/07-patch-red.e2e.txt">33 failed (404)</a></td><td><a href="../evidence/08-patch-green.e2e.txt">31 passed</a> (2 needed DELETE)</td></tr>
     <tr><td>DELETE /products/:id</td><td><a href="../evidence/09-delete-red.e2e.txt">10 failed (404)</a></td><td><a href="../evidence/10-delete-green.e2e.txt">10 passed</a></td></tr>
-    <tr><td>Final</td><td></td><td><a href="../evidence/11-final.unit.txt">unit 145/145</a> · <a href="../evidence/11-final.e2e.txt">e2e 153/153</a></td></tr>
+    <tr><td>Final (implementation)</td><td></td><td><a href="../evidence/11-final.unit.txt">unit 145/145</a> · <a href="../evidence/11-final.e2e.txt">e2e 153/153</a></td></tr>
+    <tr><td>I3 page cap (owner's request)</td><td><a href="../evidence/12-page-cap-red.e2e.txt">2 failed: 200 and 500 instead of 400</a></td><td><a href="../evidence/13-page-cap-green.e2e.txt">3 passed</a></td></tr>
+    <tr><td>Final (after sign-off)</td><td></td><td><a href="../evidence/14-final.unit.txt">unit 145/145</a> · <a href="../evidence/14-final.e2e.txt">e2e 156/156</a>, no env override</td></tr>
   </table></div>
-  <p>Four tests passed before their code existed, because Express answers them before routing:
-    E-POST-15 (JSON string, malformed JSON → 400), E-POST-16 (body over 100 kB → 413) and E-X-04 (scaffold route removed in Phase 0).
-    Details in the <a href="../evidence/README.md">evidence index</a>.</p>
+  <p>Five tests passed before the code they check existed. Four of them pass because Express or the router answers before
+    any handler: E-POST-15 (JSON string, malformed JSON → 400), E-POST-16 (body over 100 kB → 413) and E-X-04 (scaffold
+    route removed in Phase 0). The fifth, E-GET-14, checks that the page cap still accepts its own maximum, which is also
+    true with no cap at all. Details in the <a href="../evidence/README.md">evidence index</a>.</p>
 
   <h2>Coverage</h2>
   <div class="table-wrap"><table>
@@ -149,7 +167,9 @@
     <li><strong>D14 Fail fast on pending migrations</strong>; <strong>A4</strong> <code>synchronize</code> explicitly off; schema only via Umzug migrations (<strong>D10</strong>).</li>
     <li><strong>D16 One snapshot</strong> for list rows and totals (REPEATABLE READ transaction).</li>
     <li><strong>A6 / E1</strong> transient database errors → 503, anything else a generic 500.</li>
-    <li><strong>I1–I7</strong> implementation choices (Umzug bookkeeping table, create transaction, page bound <span class="pill pend">pending</span>, id pipe, export script location, explicit Swagger decorators, evidence).</li>
+    <li><strong>I1–I8</strong> implementation choices: Umzug bookkeeping table, create transaction, page cap
+      <span class="pill pass">approved</span>, id pipe, export script location, explicit Swagger decorators, evidence,
+      <code>unbound-method</code> off in tests <span class="pill pass">approved</span>.</li>
   </ul>
 
   <h2>Known gaps and follow-ups</h2>

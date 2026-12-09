@@ -46,7 +46,7 @@
             "name": "page",
             "required": false,
             "in": "query",
-            "description": "Page number, from 1.",
+            "description": "Page number, 1–9007199254740991.",
             "schema": {
               "minimum": 1,
               "maximum": 9007199254740991,

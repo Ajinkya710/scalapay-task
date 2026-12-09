@@ -4,8 +4,11 @@ Every test run that marks a TDD stage of the products feature, saved as plain te
 [DECISIONS.md](../process/DECISIONS.md)). Each file starts with a header: what the run shows, the UTC
 date, the commit, whether the working tree had uncommitted implementation code, and the exact command.
 
-The red baseline was committed by the owner as **842900c** before any implementation existed.
-**No test file was changed afterwards**: `git diff 842900c -- '*.spec.ts' '*.e2e-spec.ts' test/ vitest.config*.ts` is empty.
+The red baseline was committed by the owner as **842900c** before any implementation existed, and the
+implementation as **c550c19**. **No existing test was changed afterwards**:
+`git diff 842900c -- '*.spec.ts' '*.e2e-spec.ts' test/ vitest.config*.ts` removes no line. Its only
+content is the addition of E-GET-14/15 (34 lines in `test/products.e2e-spec.ts`), which the owner
+asked for before approving decision I3 (runs 12–13).
 
 ## Runs
 
@@ -24,8 +27,13 @@ The red baseline was committed by the owner as **842900c** before any implementa
 | 10 | [10-delete-green.e2e.txt](10-delete-green.e2e.txt) | DELETE, after | 10 passed |
 | 11 | [11-final.e2e.txt](11-final.e2e.txt) | Final, all e2e | **153 passed** |
 | 11 | [11-final.unit.txt](11-final.unit.txt) | Final, all unit + coverage | **145 passed** |
+| 12 | [12-page-cap-red.e2e.txt](12-page-cap-red.e2e.txt) | I3 page cap, before: new E-GET-14/15 with the cap removed from the code | 2 failed: `page=9007199254740992` got **200**, `page=99999999999999999999` got **500**; E-GET-14 passed (see below) |
+| 13 | [13-page-cap-green.e2e.txt](13-page-cap-green.e2e.txt) | I3 page cap, after: cap restored | 3 passed |
+| 14 | [14-final.e2e.txt](14-final.e2e.txt) | Final after I3 and the lint change, all e2e, **no env override** | **156 passed** |
+| 14 | [14-final.unit.txt](14-final.unit.txt) | Final after I3 and the lint change, all unit + coverage | **145 passed** |
 
-The per-endpoint runs use `-t "<METHOD> /products"`, so other describes show as skipped.
+The per-endpoint runs use `-t "<METHOD> /products"` (runs 12–13: `-t "E-GET-1[45]"`), so other
+tests show as skipped.
 
 ## Tests that passed before their code existed
 
@@ -35,13 +43,15 @@ The per-endpoint runs use `-t "<METHOD> /products"`, so other describes show as 
 | E-POST-15 rejects a body that is malformed JSON | Same: a parse error is a 400 before any route is matched |
 | E-POST-16 rejects a body larger than 100 kB with 413 | Same: the parser's 100 kB limit answers 413 before routing |
 | E-X-04 the scaffold route GET / is gone | Phase 0 removed `AppController` (A3); nothing answers `/` |
+| E-GET-14 accepts the largest page, 9007199254740991 | Without a cap every page is accepted; the test guards the other side: that the cap, once there, still accepts its own maximum (no off-by-one) |
 
-These were red in the baseline only because their files failed to load. They are correct as written:
-they pin framework behaviour (body parsing, size limit) that the endpoint relies on.
+The first four were red in the baseline only because their files failed to load. They are correct as
+written: they pin framework behaviour (body parsing, size limit) that the endpoint relies on.
 
 ## Environment note
 
-From run 02 on, the e2e runs set `DB_TEST_SSL_VERIFY=false` in the shell (shown in each header).
+Runs 02–11 set `DB_TEST_SSL_VERIFY=false` in the shell (shown in each header). The owner then added
+it to the local `.env`, so runs 12–14 use no override.
 The local MySQL containers use self-signed certificates; without the override, TLS verification
 rejected them ("self-signed certificate in certificate chain"), which means the local `.env` does not
 set this variable, although `.env.example` does. `.env` was never read. Variables set in the shell

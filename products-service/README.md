@@ -134,8 +134,8 @@ curl -X POST http://localhost:3000/products \
 
 ### List products
 
-`page` (default 1, from 1) and `limit` (default 10, 1–100). Products that are not deleted, by
-ascending id. A page past the end returns empty `data` with the real totals.
+`page` (default 1, 1–9007199254740991) and `limit` (default 10, 1–100). Products that are not
+deleted, by ascending id. A page past the end returns empty `data` with the real totals.
 
 ```bash
 curl 'http://localhost:3000/products?page=1&limit=10'
@@ -174,6 +174,14 @@ curl 'http://localhost:3000/products?limit=1000'
 `400 Bad Request`
 ```json
 { "message": ["limit must not be greater than 100"], "error": "Bad Request", "statusCode": 400 }
+```
+
+```bash
+curl 'http://localhost:3000/products?page=99999999999999999999'
+```
+`400 Bad Request`
+```json
+{ "message": ["page must not be greater than 9007199254740991"], "error": "Bad Request", "statusCode": 400 }
 ```
 
 ### Update stock

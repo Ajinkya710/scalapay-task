@@ -15,15 +15,17 @@ const toInteger = ({ value }: { value: unknown }) =>
 /** `?page=&limit=` for GET /products (D2). */
 export class ListProductsQueryDto {
   @ApiPropertyOptional({
-    description: 'Page number, from 1.',
+    description: `Page number, 1–${Number.MAX_SAFE_INTEGER}.`,
     default: 1,
     minimum: 1,
+    maximum: Number.MAX_SAFE_INTEGER,
     type: Number,
   })
   @Transform(toInteger)
   @IsInt()
   @Min(1)
-  // Keeps the computed offset an exact integer (no float exponent in SQL).
+  // I3: above this, the offset (page - 1) * limit loses precision and soon prints
+  // as a float (1e+21) that MySQL rejects, so the client would get a 500.
   @Max(Number.MAX_SAFE_INTEGER)
   page: number = 1;
 

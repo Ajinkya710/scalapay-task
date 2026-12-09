@@ -488,6 +488,40 @@ describe('GET /products', () => {
     expect(res.status).toBe(400);
     expect(res.body.message).toContain('property sort should not exist');
   });
+
+  // E-GET-14 / E-GET-15 (I3, approved by the owner on 2026-12-09): page is capped at
+  // Number.MAX_SAFE_INTEGER. Above it, the offset (page - 1) * limit is no longer an
+  // exact integer and soon prints as a float (1e+21), which MySQL rejects: the client
+  // would get a 500 for what is a bad request.
+  it('E-GET-14 accepts the largest page, 9007199254740991: 200, empty data, real totals', async () => {
+    await insertProducts(t.sequelize, 1);
+    const res = await list('?page=9007199254740991');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      data: [],
+      meta: {
+        page: Number.MAX_SAFE_INTEGER,
+        limit: 10,
+        totalItems: 1,
+        totalPages: 1,
+      },
+    });
+  });
+
+  it.each(['9007199254740992', '99999999999999999999'])(
+    'E-GET-15 rejects page=%s with a 400 that names the maximum (not a 500)',
+    async (value) => {
+      const res = await list(`?page=${value}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({
+        statusCode: 400,
+        error: 'Bad Request',
+        message: ['page must not be greater than 9007199254740991'],
+      });
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------

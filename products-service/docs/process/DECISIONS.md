@@ -238,7 +238,8 @@ the infrastructure, before this log existed (backfilled).
 
 ## Implementation (plan step 4)
 
-Choices made while writing the code against the committed red tests (842900c). No test file was changed.
+Choices made while writing the code against the committed red tests (842900c). No existing test was changed;
+the only test change afterwards is the addition of E-GET-14/15, at the owner's request (I3).
 
 ### I1. Umzug keeps its own `SequelizeMeta` table
 - **Date / Source:** 2026-12-09, implementation
@@ -253,12 +254,20 @@ Choices made while writing the code against the committed red tests (842900c). N
 - **Choice:** `INSERT` and `SELECT` share one transaction: the re-read always sees the new row, and a concurrent delete waits for the commit. The 409 still comes from the unique index (no check-then-insert).
 - **Why:** POST never needs an undocumented status for a race; the cost is one short transaction.
 
-### I3. `page` has an upper bound of 9007199254740991 (`Number.MAX_SAFE_INTEGER`): **needs the owner's OK**
-- **Date / Source:** 2026-12-09, implementation (the plan only said `page` ≥ 1)
+### I3. `page` has an upper bound of 9007199254740991 (`Number.MAX_SAFE_INTEGER`): approved by the owner
+- **Date / Source:** 2026-12-09, implementation (the plan only said `page` ≥ 1); **approved by the owner on 2026-12-09, on condition that an e2e test is added first**
 - **Context:** A huge `page` (e.g. `?page=99999999999999999999`) passes "integer ≥ 1", but `(page - 1) * limit` then becomes a float like `1e+21`, which Sequelize writes into SQL verbatim: MySQL rejects it and the client gets a 500.
 - **Options:** (a) reject such pages with 400; (b) leave it (500); (c) clamp to the last page.
-- **Choice:** (a) `@Max(Number.MAX_SAFE_INTEGER)`: the offset stays an exact integer, and every page up to that bound is a normal 200 (empty past the end, A5).
-- **Why:** A bad request is a 400, not a 500. **This changes which requests get 400, so it is an API-contract detail awaiting the owner's confirmation.** No test covers it (none was written for it), so reverting is a one-line change.
+- **Choice:** (a) `@Max(Number.MAX_SAFE_INTEGER)`, with the error `page must not be greater than 9007199254740991` (same wording as `limit`'s). The offset is then always written as plain digits, and every page up to that bound is a normal 200 (empty past the end, A5).
+- **Why:** A bad request is a 400, not a 500. It changes which requests get 400 (an API-contract detail), hence the owner's approval.
+- **Tests:** E-GET-14 (the maximum itself: 200) and E-GET-15 (`9007199254740992` and `99999999999999999999`: 400 with that message). Seen red with the cap removed (200 and 500, [12-page-cap-red.e2e.txt](../evidence/12-page-cap-red.e2e.txt)), then green with it restored ([13-page-cap-green.e2e.txt](../evidence/13-page-cap-green.e2e.txt)). E-GET-14 passes either way: it guards against an off-by-one cap, not against the missing one.
+
+### I8. Lint: `unbound-method` off in test files
+- **Date / Source:** 2026-12-09, owner
+- **Context:** U-CTL-02 passes controller methods (`ProductsController.prototype.remove`, …) to `Reflect.getMetadata` to read their HTTP status codes. oxlint's type-aware `typescript/unbound-method` warns about this 3 times, although the methods are never called.
+- **Options:** (a) change the test (not allowed: AGENTS.md); (b) disable the rule per line; (c) turn the rule off for `*.spec.ts` / `*.e2e-spec.ts` in `.oxlintrc.json`.
+- **Choice:** (c). Application code keeps the rule.
+- **Why:** In tests, referencing a method to inspect it is normal; in application code an unbound method passed as a callback is a real bug.
 
 ### I4. Path ids validated by a small `ParseIdPipe`
 - **Date / Source:** 2026-12-09, implementation
