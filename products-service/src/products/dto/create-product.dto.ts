@@ -58,7 +58,7 @@ export class CreateProductDto {
   @IsString()
   @Matches(PRICE_PATTERN, {
     message:
-      'price must be a decimal string greater than 0 and at most 99999999.99, with up to 2 decimal places (e.g. "12.50")',
+      'price must be a string such as "12.50", not a number',
   })
   price: string;
 
