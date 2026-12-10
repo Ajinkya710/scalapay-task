@@ -7,8 +7,8 @@ date, the commit, whether the working tree had uncommitted implementation code, 
 The red baseline was committed by the owner as **842900c** before any implementation existed, and the
 implementation as **c550c19**. **No existing test was changed afterwards**:
 `git diff 842900c -- '*.spec.ts' '*.e2e-spec.ts' test/ vitest.config*.ts` removes no line. Its only
-content is the addition of E-GET-14/15 (34 lines in `test/products.e2e-spec.ts`), which the owner
-asked for before approving decision I3 (runs 12–13).
+content is tests the owner asked for, added to `test/products.e2e-spec.ts`: E-GET-14/15 before
+approving decision I3 (runs 12–13), and E-POST-18 for the price messages of decision I9 (runs 15–16).
 
 ## Runs
 
@@ -31,9 +31,13 @@ asked for before approving decision I3 (runs 12–13).
 | 13 | [13-page-cap-green.e2e.txt](13-page-cap-green.e2e.txt) | I3 page cap, after: cap restored | 3 passed |
 | 14 | [14-final.e2e.txt](14-final.e2e.txt) | Final after I3 and the lint change, all e2e, **no env override** | **156 passed** |
 | 14 | [14-final.unit.txt](14-final.unit.txt) | Final after I3 and the lint change, all unit + coverage | **145 passed** |
+| 15 | [15-price-messages-red.e2e.txt](15-price-messages-red.e2e.txt) | I9 price messages, before: new E-POST-18 against the old price validation | 5 failed: the JSON number got 2 messages, every other price the same wrong one (`...not a number`) |
+| 16 | [16-price-messages-green.e2e.txt](16-price-messages-green.e2e.txt) | I9 price messages, after: one `@IsPrice()` validator | 5 passed |
+| 17 | [17-final.e2e.txt](17-final.e2e.txt) | Final after I9, all e2e | **161 passed** |
+| 17 | [17-final.unit.txt](17-final.unit.txt) | Final after I9, all unit + coverage | **145 passed** |
 
-The per-endpoint runs use `-t "<METHOD> /products"` (runs 12–13: `-t "E-GET-1[45]"`), so other
-tests show as skipped.
+The per-endpoint runs use `-t "<METHOD> /products"` (runs 12–13: `-t "E-GET-1[45]"`, runs 15–16:
+`-t "E-POST-18"`), so other tests show as skipped.
 
 ## Tests that passed before their code existed
 

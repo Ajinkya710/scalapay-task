@@ -150,6 +150,7 @@ Valid: none given → `page 1, limit 10`; `page "2"`, `limit "1"`, `limit "100"`
 | E-POST-15 | body `[]`; body `"text"`; malformed JSON `{"name":`; empty body | 400; no row |
 | E-POST-16 | body larger than 100 kB | 413 |
 | E-POST-17 | several invalid fields at once (bad price and bad stock) | 400; `message` contains an entry for each |
+| E-POST-18 | **Added 2026-12-10 (I9, owner's request).** One test per kind of invalid price: `50.50` (JSON number); `"12.505"`; `"0.00"` and `"-1.00"`; `"100000000.00"`; `"abc"` | 400 with **exactly one** message, in order: `price must be a string, not a number`; `price must have at most 2 decimal places`; `price must be greater than 0`; `price must be at most 99999999.99`; `price must be a decimal string such as "12.50"`; no row |
 | E-POST-20 | same token twice | second: 409 `{ statusCode: 409, message: "productToken 'SKU-001' already exists", error: "Conflict" }`; one row |
 | E-POST-21 | **D6:** `SKU-001` then `sku-001` | 409; one row |
 | E-POST-22 | **D7:** create `SKU-001`, delete it, create `SKU-001` again; then `sku-001` | 409 both times; only the deleted row exists |

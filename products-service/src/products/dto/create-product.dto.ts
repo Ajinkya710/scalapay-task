@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsInt, IsString, Length, Matches, Max, Min } from 'class-validator';
+import { IsPrice } from './price.validator.js';
 
 /** INT UNSIGNED upper bound: the largest stock (and id) MySQL can store. */
 export const MAX_UNSIGNED_INT = 4_294_967_295;
@@ -55,11 +56,8 @@ export class CreateProductDto {
     example: '12.50',
     pattern: PRICE_PATTERN.source,
   })
-  @IsString()
-  @Matches(PRICE_PATTERN, {
-    message:
-      'price must be a string such as "12.50", not a number',
-  })
+  // One message per kind of problem (I9); PRICE_PATTERN above documents the same rule.
+  @IsPrice()
   price: string;
 
   @ApiProperty({

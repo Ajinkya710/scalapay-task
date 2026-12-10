@@ -72,7 +72,15 @@ The responses below were captured from the running app.
 Rules worth knowing:
 - **price** is a **string** with up to 2 decimals, greater than 0 and at most `99999999.99`
   (`"12.5"` is stored and returned as `"12.50"`). A JSON number is rejected, so no floating-point value
-  is ever involved.
+  is ever involved. An invalid price gets exactly one message saying what is wrong:
+
+  | Price sent | Message |
+  |---|---|
+  | `50.50` (a JSON number) | `price must be a string, not a number` |
+  | `"abc"`, `"1e3"`, `"012.5"`, `""`, `null` | `price must be a decimal string such as "12.50"` |
+  | `"12.505"` | `price must have at most 2 decimal places` |
+  | `"0.00"`, `"-1.00"` | `price must be greater than 0` |
+  | `"100000000.00"` | `price must be at most 99999999.99` |
 - **stock** and **id** are JSON integers (`0`–`4294967295` for stock, from `1` for ids); strings like `"5"` are rejected.
 - **productToken** is 1–64 letters, digits, `-` or `_`, unique **ignoring case** (`SKU-001` and
   `sku-001` collide). A deleted product keeps its token forever.
@@ -113,8 +121,7 @@ curl -X POST http://localhost:3000/products \
   "message": [
     "productToken must be 1-64 characters: letters, digits, \"-\" or \"_\"",
     "name must be longer than or equal to 1 characters",
-    "price must be a decimal string greater than 0 and at most 99999999.99, with up to 2 decimal places (e.g. \"12.50\")",
-    "price must be a string",
+    "price must be a string, not a number",
     "stock must not be less than 0"
   ],
   "error": "Bad Request",
@@ -141,7 +148,7 @@ deleted, by ascending id. A page past the end returns empty `data` with the real
 curl 'http://localhost:3000/products?page=1&limit=10'
 ```
 
-`200 OK`
+`200 OK`, after a second product (`SKU-002`, "Tea Pot") was created the same way:
 ```json
 {
   "data": [

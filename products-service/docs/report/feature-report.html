@@ -62,20 +62,26 @@
 <body>
 <main>
   <h1>Products feature report</h1>
-  <p class="sub">products-service · NestJS 12 + Sequelize + MySQL 8.4 · updated 2026-12-09</p>
-  <p class="finding">All four endpoints are done: 145 unit and 156 e2e tests pass, every test was seen failing first,
+  <p class="sub">products-service · NestJS 12 + Sequelize + MySQL 8.4 · updated 2026-12-10</p>
+  <p class="finding">All four endpoints are done: 145 unit and 161 e2e tests pass, every test was seen failing first,
     and no owner decision is pending.</p>
 
   <div class="stats">
     <div class="stat"><b>4</b><span>endpoints</span></div>
     <div class="stat"><b>145 / 145</b><span>unit tests passing</span></div>
-    <div class="stat"><b>156 / 156</b><span>e2e tests passing (real MySQL)</span></div>
-    <div class="stat"><b>91.9%</b><span>unit coverage (lines)</span></div>
-    <div class="stat"><b>98.1%</b><span>e2e coverage (lines)</span></div>
+    <div class="stat"><b>161 / 161</b><span>e2e tests passing (real MySQL)</span></div>
+    <div class="stat"><b>92.7%</b><span>unit coverage (lines)</span></div>
+    <div class="stat"><b>98.3%</b><span>e2e coverage (lines)</span></div>
   </div>
 
-  <h2>Owner sign-off (2026-12-09)</h2>
+  <h2>Owner sign-off</h2>
   <div class="callout">
+    <p><span class="pill pass">requested</span> <strong>I9</strong> (2026-12-10): every invalid price gets exactly one
+      message saying what is wrong: <code>must be a string, not a number</code>, <code>must have at most 2 decimal places</code>,
+      <code>must be greater than 0</code>, <code>must be at most 99999999.99</code> or
+      <code>must be a decimal string such as "12.50"</code>. E-POST-18 was
+      <a href="../evidence/15-price-messages-red.e2e.txt">red on the old validation</a> (2 messages for a number, the same
+      wrong one for everything else), then <a href="../evidence/16-price-messages-green.e2e.txt">green</a>.</p>
     <p><span class="pill pass">approved</span> <strong>I3</strong>: <code>page</code> is capped at 9007199254740991.
       Above it the client now gets 400 <code>page must not be greater than 9007199254740991</code> instead of a 500.
       Approved once an e2e test existed: E-GET-14/15 were added and
@@ -90,7 +96,7 @@
   <h2>Endpoints</h2>
   <div class="table-wrap"><table>
     <tr><th>Action</th><th>Route</th><th>Success</th><th>Errors</th></tr>
-    <tr><td>Create</td><td><code>POST /products</code></td><td>201 + product</td><td>400 invalid body · 409 token exists (any case, deleted included)</td></tr>
+    <tr><td>Create</td><td><code>POST /products</code></td><td>201 + product</td><td>400 invalid body (one message per invalid price) · 409 token exists (any case, deleted included)</td></tr>
     <tr><td>List</td><td><code>GET /products?page&amp;limit</code></td><td>200 + <code>{ data, meta }</code></td><td>400 invalid page (1–9007199254740991) or limit (1–100), or unknown parameter</td></tr>
     <tr><td>Update stock</td><td><code>PATCH /products/stock</code></td><td>200 + product</td><td>400 invalid body · 404 missing/deleted · 409 <code>expectedStock</code> mismatch</td></tr>
     <tr><td>Delete (soft)</td><td><code>DELETE /products/:id</code></td><td>204, no body</td><td>400 invalid id · 404 missing/already deleted</td></tr>
@@ -111,7 +117,7 @@
     <tr><td>unit</td><td><code>products.controller.spec.ts</code></td><td>delegation, status codes</td><td class="num">5</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>unit</td><td><code>sequelize-exception.filter.spec.ts</code></td><td>503 / 500 mapping, nothing leaked</td><td class="num">6</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>e2e</td><td><code>migrations.e2e-spec.ts</code></td><td>schema, MySQL guards, reversibility, startup check</td><td class="num">12</td><td><span class="pill pass">pass</span></td></tr>
-    <tr><td>e2e</td><td><code>products.e2e-spec.ts</code></td><td>POST 71 · GET 25 · PATCH 33 · DELETE 10, incl. concurrency and the page cap</td><td class="num">139</td><td><span class="pill pass">pass</span></td></tr>
+    <tr><td>e2e</td><td><code>products.e2e-spec.ts</code></td><td>POST 76 · GET 25 · PATCH 33 · DELETE 10, incl. concurrency, the page cap and price messages</td><td class="num">144</td><td><span class="pill pass">pass</span></td></tr>
     <tr><td>e2e</td><td><code>errors.e2e-spec.ts</code></td><td>503 / 500, removed scaffold route, OpenAPI document</td><td class="num">5</td><td><span class="pill pass">pass</span></td></tr>
   </table></div>
 
@@ -128,7 +134,8 @@
   <h2>TDD trail</h2>
   <p>All tests were written first and committed failing by the owner (<code>842900c</code>); the implementation followed
     (<code>c550c19</code>). No existing test was changed afterwards: <code>git diff 842900c</code> over spec files,
-    <code>test/</code> and Vitest configs removes no line. Its only content is E-GET-14/15, added at the owner's request for I3.
+    <code>test/</code> and Vitest configs removes no line. Its only content is tests the owner asked for: E-GET-14/15 (I3)
+    and E-POST-18 (I9).
     Each stage's run is saved in <a href="../evidence/README.md">docs/evidence</a>.</p>
   <div class="table-wrap"><table>
     <tr><th>Stage</th><th>Red run (before)</th><th>Green run (after)</th></tr>
@@ -140,7 +147,9 @@
     <tr><td>DELETE /products/:id</td><td><a href="../evidence/09-delete-red.e2e.txt">10 failed (404)</a></td><td><a href="../evidence/10-delete-green.e2e.txt">10 passed</a></td></tr>
     <tr><td>Final (implementation)</td><td></td><td><a href="../evidence/11-final.unit.txt">unit 145/145</a> · <a href="../evidence/11-final.e2e.txt">e2e 153/153</a></td></tr>
     <tr><td>I3 page cap (owner's request)</td><td><a href="../evidence/12-page-cap-red.e2e.txt">2 failed: 200 and 500 instead of 400</a></td><td><a href="../evidence/13-page-cap-green.e2e.txt">3 passed</a></td></tr>
-    <tr><td>Final (after sign-off)</td><td></td><td><a href="../evidence/14-final.unit.txt">unit 145/145</a> · <a href="../evidence/14-final.e2e.txt">e2e 156/156</a>, no env override</td></tr>
+    <tr><td>Final (after I3 sign-off)</td><td></td><td><a href="../evidence/14-final.unit.txt">unit 145/145</a> · <a href="../evidence/14-final.e2e.txt">e2e 156/156</a>, no env override</td></tr>
+    <tr><td>I9 price messages (owner's request)</td><td><a href="../evidence/15-price-messages-red.e2e.txt">5 failed: wrong or extra messages</a></td><td><a href="../evidence/16-price-messages-green.e2e.txt">5 passed</a></td></tr>
+    <tr><td>Final (after I9)</td><td></td><td><a href="../evidence/17-final.unit.txt">unit 145/145</a> · <a href="../evidence/17-final.e2e.txt">e2e 161/161</a></td></tr>
   </table></div>
   <p>Five tests passed before the code they check existed. Four of them pass because Express or the router answers before
     any handler: E-POST-15 (JSON string, malformed JSON → 400), E-POST-16 (body over 100 kB → 413) and E-X-04 (scaffold
@@ -150,8 +159,8 @@
   <h2>Coverage</h2>
   <div class="table-wrap"><table>
     <tr><th>Suite</th><th class="num">Statements</th><th class="num">Branches</th><th class="num">Functions</th><th class="num">Lines</th></tr>
-    <tr><td>unit</td><td class="num">92.0%</td><td class="num">74.5%</td><td class="num">80.0%</td><td class="num">91.9%</td></tr>
-    <tr><td>e2e</td><td class="num">98.1%</td><td class="num">82.7%</td><td class="num">100%</td><td class="num">98.1%</td></tr>
+    <tr><td>unit</td><td class="num">93.0%</td><td class="num">79.1%</td><td class="num">82.4%</td><td class="num">92.7%</td></tr>
+    <tr><td>e2e</td><td class="num">98.3%</td><td class="num">84.7%</td><td class="num">100%</td><td class="num">98.3%</td></tr>
   </table></div>
   <p>Unit tests leave the migrator, the migration and the path-id pipe to the e2e suite. Together, the two suites leave
     one line uncovered: the defensive "row vanished right after insert" error in <code>ProductsService.create</code>,
@@ -167,9 +176,10 @@
     <li><strong>D14 Fail fast on pending migrations</strong>; <strong>A4</strong> <code>synchronize</code> explicitly off; schema only via Umzug migrations (<strong>D10</strong>).</li>
     <li><strong>D16 One snapshot</strong> for list rows and totals (REPEATABLE READ transaction).</li>
     <li><strong>A6 / E1</strong> transient database errors → 503, anything else a generic 500.</li>
-    <li><strong>I1–I8</strong> implementation choices: Umzug bookkeeping table, create transaction, page cap
+    <li><strong>I1–I9</strong> implementation choices: Umzug bookkeeping table, create transaction, page cap
       <span class="pill pass">approved</span>, id pipe, export script location, explicit Swagger decorators, evidence,
-      <code>unbound-method</code> off in tests <span class="pill pass">approved</span>.</li>
+      <code>unbound-method</code> off in tests <span class="pill pass">approved</span>, one message per invalid price
+      (a single <code>@IsPrice()</code> validator, decided on the text only) <span class="pill pass">requested</span>.</li>
   </ul>
 
   <h2>Known gaps and follow-ups</h2>

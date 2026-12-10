@@ -1,0 +1,196 @@
+# Final after I9: all e2e tests (migrations, products, errors)
+# Date:         2026-12-10T12:06:10Z
+# Commit:       2c61a06
+# Working tree: 5 uncommitted path(s): implementation in progress
+# Command:      npx vitest run --config ./vitest.config.e2e.ts
+
+
+ RUN  v4.1.12 D:/Study/scalapay-task/products-service
+
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-01 creates a product: 201, exact public shape, row stored 250ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-02 price "12" is returned as "12.00" 106ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-02 price "12.5" is returned as "12.50" 210ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-03 the POST response equals the item later returned by GET 133ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-04 trims the name 65ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-05 stores and returns emoji intact (utf8mb4) 91ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: token of 64 chars 158ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: name of 255 chars 121ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: stock 0 35ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: stock 4294967295 249ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: price "0.01" 60ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-06 accepts boundary: price "99999999.99" 25ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-07 allows two products with the same name 33ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12.505" 146ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "0" 27ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "0.00" 25ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "-1" 16ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "-0.01" 14ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "100000000.00" 44ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "999999999" 42ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "1e3" 19ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "+12" 41ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = ".5" 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12." 39ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "012.5" 81ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = " 12.50" 23ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "12,50" 173ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = "" 184ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = 12.5 35ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = null 14ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-10 price = missing 26ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = 1.5 15ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = -1 40ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = "5" 19ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = "abc" 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = 4294967296 100ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = null 41ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = true 14ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-11 stock = missing 38ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "" 40ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "A" x 65 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = " SKU-1" 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "SKU 1" 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "SKU/1" 73ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = "skü" 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = 123 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = null 40ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-12 productToken = missing 69ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "" 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "   " 39ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "N" x 256 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "Mug\u0000" 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = "Line\nBreak" 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = 42 19ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = null 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > validation: 400 naming the field, nothing stored > E-POST-13 name = missing 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field id 78ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field createdAt 14ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field deletedAt 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-14 rejects the extra field foo 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is an array 14ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is a JSON string 20ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is malformed JSON 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-15 rejects a body that is empty 18ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-16 rejects a body larger than 100 kB with 413 111ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-17 reports every invalid field at once 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-18 price a JSON number: 400 with exactly one message 18ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-18 price with more than 2 decimal places: 400 with exactly one message 15ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-18 price zero or negative: 400 with exactly one message 23ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-18 price above the maximum: 400 with exactly one message 13ms
+ ✓ test/products.e2e-spec.ts > POST /products > E-POST-18 price not a decimal string: 400 with exactly one message 12ms
+ ✓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-20 the same token twice: 409, one row 32ms
+ ✓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-21 the same token in another case: 409 (D6) 26ms
+ ✓ test/products.e2e-spec.ts > POST /products > conflicts > E-POST-22 a deleted product's token stays reserved, in any case (D7) 140ms
+ ✓ test/products.e2e-spec.ts > POST /products > concurrency (owner checklist 3) > E-POST-30 two simultaneous creates with the same token: one 201, one 409 24ms
+ ✓ test/products.e2e-spec.ts > POST /products > concurrency (owner checklist 3) > E-POST-31 ten simultaneous creates, same token in mixed case: one 201, nine 409 96ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-01 empty table 110ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-02 defaults: first 10 by ascending id 24ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-03 page 2 holds the remainder 26ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-04 page 3 of 5 41ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-05 past the last page: 200, empty data, real totals 30ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-06 limit boundaries 1 and 100 are accepted 151ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-07 deleted products are excluded from data and totals 51ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-08 items have the public shape 27ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=0 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1000 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=101 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=-1 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=1.5 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit=abc 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-10 rejects limit= 47ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=-1 33ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=0 10ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=1.5 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page=abc 10ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-11 rejects page= 9ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-12 rejects a repeated page parameter 10ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-13 rejects an unknown parameter 43ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-14 accepts the largest page, 9007199254740991: 200, empty data, real totals 30ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-15 rejects page=9007199254740992 with a 400 that names the maximum (not a 500) 10ms
+ ✓ test/products.e2e-spec.ts > GET /products > E-GET-15 rejects page=99999999999999999999 with a 400 that names the maximum (not a 500) 9ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-01 sets the stock; only stock and updatedAt change 63ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-02 setting the current value again is a 200, not a 404 23ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-03 accepts boundary stock 0 26ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-03 accepts boundary stock 4294967295 44ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-04 updates when expectedStock matches (D13) 26ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-05 refuses with 409 when expectedStock differs, stock unchanged (D13) 23ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-06 unknown id: 404 13ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-07 soft-deleted product: 404, row untouched 28ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = 1.5 21ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = -1 20ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = "5" 23ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = "abc" 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = 4294967296 52ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = null 23ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-10 stock = missing 24ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = "42" 51ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 0 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = -1 21ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 1.5 21ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = 4294967296 20ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = null 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-11 id = missing 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = null 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = -1 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = 1.5 34ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > validation: 400 naming the field, nothing changed > E-PATCH-12 expectedStock = "10" 23ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field price 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field name 25ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-13 rejects the extra field productToken 22ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > E-PATCH-14 empty body: 400 naming id and stock 18ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-20 two simultaneous PATCHes with the same expectedStock: one 200, one 409 32ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-21 two simultaneous PATCHes without expectedStock: both 200, last write wins 91ms
+ ✓ test/products.e2e-spec.ts > PATCH /products/stock > concurrency > E-PATCH-22 PATCH racing DELETE never edits or describes a deleted product (20 rounds) 369ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-01 soft delete: 204, empty body, row kept with deletedAt (D3) 81ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-02 the deleted product disappears from the list 27ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-03 deleting the same product twice: 204, then 404 (owner checklist 4, D15) 54ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-04 unknown id: 404 20ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id abc with 400 9ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 1.5 with 400 11ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 0 with 400 10ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id -1 with 400 34ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-05 rejects id 4294967296 with 400 11ms
+ ✓ test/products.e2e-spec.ts > DELETE /products/:id > E-DEL-06 two simultaneous deletes: one 204, one 404 (owner checklist 4) 26ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-01 products table after migrating up > has the planned columns, types, nullability and collation 257ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-01 products table after migrating up > has the primary key, the unique token index and the (deletedAt, id) index 151ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-01 products table after migrating up > has the CHECK (price > 0) constraint 391ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects NULL name (MySQL error NaN) 48ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects price 0 (MySQL error NaN) 23ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects price -1 (MySQL error NaN) 12ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects price 100000000.00 (MySQL error NaN) 12ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects stock -1 (MySQL error NaN) 44ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > rejects the same token in another case (MySQL error 1062, D6) 14ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-02 MySQL guards (raw SQL, bypassing the API) > documents: MySQL silently rounds price 12.345 to 12.35 and stock 1.5 to 2 (only the API rejects them) 11ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-03 / I-MIG-04 migrating down and up > I-MIG-03 is reversible: down drops the table, up recreates it identically 340ms
+ ✓ test/migrations.e2e-spec.ts > I-MIG-03 / I-MIG-04 migrating down and up > I-MIG-04 the app refuses to start with a pending migration, and starts once migrated (D14) 214ms
+stderr | test/errors.e2e-spec.ts > database failures > E-X-02 lock-wait timeout → 503
+Rolling back transaction 94bb56f5-1b8a-489f-a25b-35e6e832b4c1 failed with error "Lock wait timeout exceeded; try restarting transaction". We are killing its connection as it is now in an undetermined state.
+
+ ✓ test/errors.e2e-spec.ts > database failures > E-X-01 connection refused → 503 53ms
+ ✓ test/errors.e2e-spec.ts > database failures > E-X-02 lock-wait timeout → 503 45ms
+stderr | test/errors.e2e-spec.ts > database failures > E-X-03 other database error → generic 500 without SQL
+Rolling back transaction 9722bf84-7a86-4249-8795-6cbdbc430844 failed with error "Unknown column 'secret_column' in 'field list'". We are killing its connection as it is now in an undetermined state.
+
+[Nest] 29808  - 10/12/2026, 11:06:30 pm   ERROR [SequelizeExceptionFilter] POST /products: SequelizeDatabaseError: Unknown column 'secret_column' in 'field list'   Trace ID: 01a25fd9-0e62-7e99-b8de-c8e38e291ae1
+SequelizeDatabaseError: Unknown column 'secret_column' in 'field list'
+    at D:/Study/scalapay-task/products-service/test/errors.e2e-spec.ts:77:7
+    at file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file:///D:/Study/scalapay-task/products-service/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+ ✓ test/errors.e2e-spec.ts > database failures > E-X-03 other database error → generic 500 without SQL 101ms
+ ✓ test/errors.e2e-spec.ts > routes and documentation > E-X-04 the scaffold route GET / is gone (A3) 19ms
+ ✓ test/errors.e2e-spec.ts > routes and documentation > E-X-05 the OpenAPI document lists the 4 operations and their status codes 25ms
+
+ Test Files  3 passed (3)
+      Tests  161 passed (161)
+   Start at  23:06:12
+   Duration  17.94s (transform 467ms, setup 0ms, import 6.63s, tests 10.59s, environment 0ms)
+
+
+# Exit code: 0

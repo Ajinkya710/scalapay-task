@@ -284,6 +284,44 @@ describe('POST /products', () => {
     expectValidationError(res, 'stock');
   });
 
+  // E-POST-18 (owner's request, 2026-12-10, I9): each kind of invalid price gets
+  // exactly one message, and that message says what is wrong with it.
+  it.each([
+    ['a JSON number', [50.5], 'price must be a string, not a number'],
+    [
+      'with more than 2 decimal places',
+      ['12.505'],
+      'price must have at most 2 decimal places',
+    ],
+    ['zero or negative', ['0.00', '-1.00'], 'price must be greater than 0'],
+    [
+      'above the maximum',
+      ['100000000.00'],
+      'price must be at most 99999999.99',
+    ],
+    [
+      'not a decimal string',
+      ['abc'],
+      'price must be a decimal string such as "12.50"',
+    ],
+  ] as Array<[string, unknown[], string]>)(
+    'E-POST-18 price %s: 400 with exactly one message',
+    async (_category, prices, message) => {
+      for (const price of prices) {
+        const res = await post(withField(aProduct(), 'price', price));
+        const sent = `price ${JSON.stringify(price)}`;
+
+        expect(res.status, sent).toBe(400);
+        expect(res.body, sent).toEqual({
+          statusCode: 400,
+          error: 'Bad Request',
+          message: [message],
+        });
+      }
+      expect(await allRows(t.sequelize)).toEqual([]);
+    },
+  );
+
   describe('conflicts', () => {
     it('E-POST-20 the same token twice: 409, one row', async () => {
       await created({ productToken: 'SKU-001' });

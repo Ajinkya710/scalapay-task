@@ -239,7 +239,7 @@ the infrastructure, before this log existed (backfilled).
 ## Implementation (plan step 4)
 
 Choices made while writing the code against the committed red tests (842900c). No existing test was changed;
-the only test change afterwards is the addition of E-GET-14/15, at the owner's request (I3).
+the only test changes afterwards are additions at the owner's request: E-GET-14/15 (I3) and E-POST-18 (I9).
 
 ### I1. Umzug keeps its own `SequelizeMeta` table
 - **Date / Source:** 2026-12-09, implementation
@@ -268,6 +268,20 @@ the only test change afterwards is the addition of E-GET-14/15, at the owner's r
 - **Options:** (a) change the test (not allowed: AGENTS.md); (b) disable the rule per line; (c) turn the rule off for `*.spec.ts` / `*.e2e-spec.ts` in `.oxlintrc.json`.
 - **Choice:** (c). Application code keeps the rule.
 - **Why:** In tests, referencing a method to inspect it is normal; in application code an unbound method passed as a callback is a real bug.
+
+### I9. Price errors: exactly one message per kind of problem
+- **Date / Source:** 2026-12-10, owner
+- **Context:** Price was checked by `@IsString()` + one `@Matches(PRICE_PATTERN)` message. A JSON number got two messages, and every invalid string got the same text. After 2c61a06 that text was `price must be a string such as "12.50", not a number`, which is wrong for `"12.505"` (it is a string).
+- **Options:** (a) several class-validator decorators (`IsString`, `Matches`, custom checks): each failing one adds a message, so one bad price could still get 2–3; (b) one custom `@IsPrice()` validator that finds the first problem and reports only that.
+- **Choice:** (b), in `src/products/dto/price.validator.ts`. Checks in this order, first failure wins:
+  1. JSON number → `price must be a string, not a number`
+  2. not a decimal string (letters, `+`, exponent, spaces, comma, leading zeros, `12.`, `.5`, empty; also `null`, missing, booleans) → `price must be a decimal string such as "12.50"`
+  3. more than 2 decimals → `price must have at most 2 decimal places` (so `"-12.505"` reports the decimals)
+  4. zero or negative → `price must be greater than 0`
+  5. more than 8 integer digits → `price must be at most 99999999.99`
+- **Why:** The client learns exactly what to fix, in one message. Everything is decided on the text (regex and digit counts), so no floating-point value exists (D5). The accepted set is unchanged: the validator agrees with `PRICE_PATTERN` (still used for the OpenAPI `pattern`) on every case in E-POST-10, U-DTO-C and E-POST-18.
+- **Contract:** status codes and body shape are unchanged; only the price message texts change (owner's request).
+- **Tests:** E-POST-18, one per kind of problem, each asserting exactly one message. Red on the old validation ([15-price-messages-red.e2e.txt](../evidence/15-price-messages-red.e2e.txt)), green after ([16-price-messages-green.e2e.txt](../evidence/16-price-messages-green.e2e.txt)). No existing test changed: E-POST-10 and U-DTO-C only check that the error names `price`.
 
 ### I4. Path ids validated by a small `ParseIdPipe`
 - **Date / Source:** 2026-12-09, implementation
