@@ -182,14 +182,6 @@
       (a single <code>@IsPrice()</code> validator, decided on the text only) <span class="pill pass">requested</span>.</li>
   </ul>
 
-  <h2>Known gaps and follow-ups</h2>
-  <ul>
-    <li>Out of scope by decision: authentication, rate limiting, restoring deleted products, stock decrements tied to orders.</li>
-    <li>Offset pagination slows down on very deep pages (D2); switch to cursor pagination if the catalogue grows large.</li>
-    <li>Umzug has no migration lock: run <code>db:migrate</code> once per deployment, not from every instance (D14).</li>
-    <li><code>npm audit</code> reports 12 advisories (4 low, 6 moderate, 2 high) in the dependency tree; not reviewed as part of this feature.</li>
-    <li>The image tag <code>mysql:8.4</code> floats on patch releases (D0.5); pin a digest when reproducibility matters more.</li>
-  </ul>
 </main>
 </body>
 </html>
